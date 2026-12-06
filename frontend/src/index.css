@@ -304,3 +304,159 @@
     width: 100%;
   }
 }
+
+
+/* ============================================================
+   AI 消息 Markdown 渲染样式（react-markdown 输出）
+   仅作用于 .markdown-body 容器，避免污染全局
+   ============================================================ */
+.markdown-body {
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: inherit;
+  word-break: break-word;
+}
+
+.markdown-body > *:first-child {
+  margin-top: 0;
+}
+
+.markdown-body > *:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
+  margin: 1em 0 0.5em;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.35;
+}
+
+.markdown-body h1 {
+  font-size: 1.15rem;
+}
+
+.markdown-body h2 {
+  font-size: 1.05rem;
+}
+
+.markdown-body h3 {
+  font-size: 1rem;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.markdown-body h4 {
+  font-size: 0.95rem;
+}
+
+.markdown-body p {
+  margin: 0.6em 0;
+}
+
+.markdown-body strong {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.markdown-body em {
+  font-style: italic;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  margin: 0.5em 0;
+  padding-left: 1.4em;
+}
+
+.markdown-body ul {
+  list-style: disc;
+}
+
+.markdown-body ol {
+  list-style: decimal;
+}
+
+.markdown-body li {
+  margin: 0.25em 0;
+}
+
+.markdown-body li > ul,
+.markdown-body li > ol {
+  margin: 0.25em 0;
+}
+
+.markdown-body code {
+  padding: 0.15em 0.35em;
+  font-size: 0.85em;
+  border-radius: 0.25rem;
+  background: rgba(148, 163, 184, 0.18);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.markdown-body pre {
+  margin: 0.6em 0;
+  padding: 0.75em;
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.markdown-body pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.markdown-body blockquote {
+  margin: 0.6em 0;
+  padding: 0.25em 0.75em;
+  border-left: 3px solid rgba(14, 165, 233, 0.5);
+  color: #475569;
+}
+
+.markdown-body hr {
+  margin: 1em 0;
+  border: 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.markdown-body a {
+  color: #0284c7;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.markdown-body table {
+  width: 100%;
+  margin: 0.6em 0;
+  border-collapse: collapse;
+  font-size: 0.85em;
+}
+
+.markdown-body th,
+.markdown-body td {
+  padding: 0.35em 0.6em;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  text-align: left;
+}
+
+.markdown-body th {
+  background: rgba(148, 163, 184, 0.12);
+  font-weight: 600;
+}
+
+/* 用户气泡内（白字）不套用深色标题 */
+.markdown-body.bubble-user {
+  color: #fff;
+}
+
+.markdown-body.bubble-user h1,
+.markdown-body.bubble-user h2,
+.markdown-body.bubble-user h3,
+.markdown-body.bubble-user h4,
+.markdown-body.bubble-user strong {
+  color: #fff;
+}

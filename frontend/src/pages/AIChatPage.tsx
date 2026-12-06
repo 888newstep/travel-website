@@ -1,4 +1,6 @@
-﻿import { LoadingDots } from '../components/common/LoadingDots'
+﻿import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import { LoadingDots } from '../components/common/LoadingDots'
 
 import type { ReactNode } from 'react'
 
@@ -21,15 +23,22 @@ function SectionHint({ title, description }: { title: string; description: strin
 }
 
 function MessageBubble({ role, content }: { role: 'user' | 'assistant'; content: string }) {
+  const isUser = role === 'user'
   return (
     <div
       className={`rounded-2xl px-4 py-3 text-sm ${
-        role === 'user'
+        isUser
           ? 'ml-auto max-w-[80%] bg-gradient-to-r from-sky-500 to-emerald-500 text-white'
           : 'max-w-[85%] border border-white/80 bg-white/85 text-slate-700 shadow-sm'
       }`}
     >
-      {content}
+      {isUser ? (
+        <span className="whitespace-pre-wrap">{content}</span>
+      ) : (
+        <div className="markdown-body">
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+        </div>
+      )}
     </div>
   )
 }

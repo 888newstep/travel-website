@@ -10,6 +10,8 @@ import travel.common.entity.user_community.TravelNoteTag;
 import travel.common.mapper.user_community_mapper.TravelNoteCollectionMapper;
 import travel.common.mapper.user_community_mapper.TravelNoteMapper;
 import travel.common.mapper.user_community_mapper.TravelNoteTagMapper;
+import travel.common.mapper.user_community_mapper.UserMapper;
+import travel.common.entity.user_community.User;
 import travel.common.enums.ErrorCodeEnum;
 import travel.common.exception.BusinessException;
 import travel.collection.service.TravelNoteService;
@@ -30,6 +32,7 @@ public class TravelNoteServiceImpl extends ServiceImpl<TravelNoteMapper, TravelN
 
     private final TravelNoteTagMapper travelNoteTagMapper;
     private final TravelNoteCollectionMapper travelNoteCollectionMapper;
+    private final UserMapper userMapper;
     @Override
     @Transactional
     public TravelNote createTravelNote(Integer userId, TravelNote travelNote, List<String> tags) {
@@ -81,6 +84,7 @@ public class TravelNoteServiceImpl extends ServiceImpl<TravelNoteMapper, TravelN
             queryWrapper.last("LIMIT " + limit);
 
             List<TravelNote> travelNotes = list(queryWrapper);
+            fillAuthors(travelNotes);
 
             return travelNotes.stream()
                     .map(note -> {
@@ -93,6 +97,26 @@ public class TravelNoteServiceImpl extends ServiceImpl<TravelNoteMapper, TravelN
             log.error("获取热门游记失败: limit={}", limit, e);
             throw new RuntimeException("获取热门游记失败", e);
         }
+    }
+
+    /**
+     * 批量填充游记作者信息，避免前端展示「匿名」。
+     * 一次性 selectBatchIds，避免 N+1 查询。
+     */
+    private void fillAuthors(List<TravelNote> travelNotes) {
+        if (travelNotes == null || travelNotes.isEmpty()) {
+            return;
+        }
+        Set<Integer> authorIds = travelNotes.stream()
+                .map(TravelNote::getUserId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        if (authorIds.isEmpty()) {
+            return;
+        }
+        Map<Integer, User> authorMap = userMapper.selectBatchIds(authorIds).stream()
+                .collect(Collectors.toMap(User::getId, user -> user, (a, b) -> a));
+        travelNotes.forEach(note -> note.setUser(authorMap.get(note.getUserId())));
     }
     @Override
     @Transactional
@@ -426,6 +450,7 @@ public class TravelNoteServiceImpl extends ServiceImpl<TravelNoteMapper, TravelN
             queryWrapper.last("LIMIT " + limit);
 
             List<TravelNote> travelNotes = list(queryWrapper);
+            fillAuthors(travelNotes);
 
             return travelNotes.stream()
                     .map(note -> {
