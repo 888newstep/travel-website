@@ -3,6 +3,9 @@ import apiClient from '../utils/api'
 const AI_BASE = '/ai'
 const AI_ADVANCED_BASE = `${AI_BASE}/advanced`
 
+/** AI 推理链路耗时较长（dots 首次思考可达 40-60s），单独放宽超时 */
+const AI_REQUEST_TIMEOUT = 180000
+
 export interface AIChatRequest {
   message: string
   context?: Record<string, unknown>
@@ -29,7 +32,7 @@ export interface AIResultEnvelope {
 
 export const aiApi = {
   chat(data: AIChatRequest) {
-    return apiClient.post<AIChatResponse>(`${AI_BASE}/chat`, data)
+    return apiClient.post<AIChatResponse>(`${AI_BASE}/chat`, data, { timeout: AI_REQUEST_TIMEOUT })
   },
 
   getTravelRecommendation(data: {
@@ -39,11 +42,11 @@ export const aiApi = {
     budget?: number
     duration?: number
   }) {
-    return apiClient.post<AIResultEnvelope>(`${AI_BASE}/recommend`, data)
+    return apiClient.post<AIResultEnvelope>(`${AI_BASE}/recommend`, data, { timeout: AI_REQUEST_TIMEOUT })
   },
 
   analyzeImage(data: AIImageAnalysis) {
-    return apiClient.post<AIResultEnvelope>(`${AI_BASE}/image-analysis`, data)
+    return apiClient.post<AIResultEnvelope>(`${AI_BASE}/image-analysis`, data, { timeout: AI_REQUEST_TIMEOUT })
   },
 
   getImageAnalysisTypes() {
@@ -56,17 +59,21 @@ export const aiApi = {
     preferences?: Record<string, unknown>
     budget?: number
   }) {
-    return apiClient.post<AIResultEnvelope>(`${AI_BASE}/itinerary/generate`, data)
+    return apiClient.post<AIResultEnvelope>(`${AI_BASE}/itinerary/generate`, data, { timeout: AI_REQUEST_TIMEOUT })
   },
 
   smartAssistant(query: string, context?: Record<string, unknown>) {
-    return apiClient.post<AIChatResponse>(`${AI_BASE}/assistant/chat`, {
-      query,
-      context,
-    })
+    return apiClient.post<AIChatResponse>(
+      `${AI_BASE}/assistant/chat`,
+      {
+        query,
+        context,
+      },
+      { timeout: AI_REQUEST_TIMEOUT },
+    )
   },
 
   planSmartRoute(data: Record<string, unknown>) {
-    return apiClient.post<AIResultEnvelope>(`${AI_ADVANCED_BASE}/plan`, data)
+    return apiClient.post<AIResultEnvelope>(`${AI_ADVANCED_BASE}/plan`, data, { timeout: AI_REQUEST_TIMEOUT })
   },
 }
