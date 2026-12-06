@@ -1,5 +1,8 @@
 // 默认值
-export const DEFAULT_CITY_ID = 0
+// 注意：0 曾表示"全部城市"，但后端 /routes/city/0 与 /attractions/recommend?cityId=0
+// 均返回空数组（未实现 0=全部 语义），导致首页推荐/路线区块空白。
+// 改为 1（北京，种子数据主要城市）以保证有数据展示。
+export const DEFAULT_CITY_ID = 1
 export const DEFAULT_PAGE = 1
 export const DEFAULT_PAGE_ZERO = 0
 export const DEFAULT_PAGE_SIZE = 20

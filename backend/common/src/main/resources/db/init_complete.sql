@@ -4,6 +4,9 @@
 -- 20 张表（合并 route_collection + travel_note_collection → user_collection）
 -- ============================================================
 
+-- 强制使用 utf8mb4 连接字符集（防止中文在 latin1/gbk 客户端导入时双重编码乱码）
+SET NAMES utf8mb4;
+
 -- 删除旧数据库（如需要）
 -- DROP DATABASE IF EXISTS travel_website;
 
