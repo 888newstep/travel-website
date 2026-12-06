@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import jakarta.annotation.PreDestroy;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 /**
  * 街道级真路网服务（热点城市包 P2 第一块砖）。
@@ -25,6 +24,8 @@ import java.util.List;
  *   <li>文件缺失 → available=false，roadDistanceKm 返回 -1，调用方优雅降级到坐标近似
  *       （分层规划的粗排允许近似，这正是度量误差实验 P90 结论的落地位置）</li>
  *   <li>城市包语义：一个实例对应一个城市的 PBF；多城扩展开箱即换（数据包即配置）</li>
+ *   <li>距离缓存：{@link RoadDistanceCache}，天级 TTL + 11m 网格 + 无向规范化，
+ *       城内 Top 1000 POI 两两预热后命中率可达 90%+（README 规模目标）</li>
  * </ul>
  */
 @Service
@@ -34,10 +35,15 @@ public class RoadNetworkService {
 
     private final GraphHopper hopper;
     private final boolean available;
+    private final boolean cacheEnabled;
+    private final RoadDistanceCache cache;
 
     public RoadNetworkService(
             @Value("${travel.roadnet.osm-path:}") String osmPath,
-            @Value("${travel.roadnet.graph-cache:./graph-cache}") String graphCache) {
+            @Value("${travel.roadnet.graph-cache:./graph-cache}") String graphCache,
+            @Value("${travel.roadnet.cache-enabled:true}") boolean cacheEnabled,
+            @Value("${travel.roadnet.cache-ttl-hours:24}") long cacheTtlHours,
+            @Value("${travel.roadnet.cache-max-entries:200000}") int cacheMaxEntries) {
         GraphHopper h = null;
         boolean ok = false;
         if (osmPath != null && !osmPath.isBlank() && Files.exists(Path.of(osmPath))) {
@@ -45,7 +51,7 @@ public class RoadNetworkService {
                 h = new GraphHopper();
                 h.setOSMFile(osmPath);
                 h.setGraphHopperLocation(graphCache);
-                                // GH 9.x：Profile 只有 name/weighting/customModel，vehicle 由编码器自动匹配
+                // GH 9.x：Profile 只有 name/weighting/customModel，vehicle 由编码器自动匹配
                 h.setProfiles(new Profile("car").setWeighting("fastest"));
                 h.getCHPreparationHandler()
                         .setCHProfiles(new CHProfile("car"));
@@ -62,6 +68,11 @@ public class RoadNetworkService {
         }
         this.hopper = h;
         this.available = ok;
+        this.cacheEnabled = cacheEnabled;
+        this.cache = new RoadDistanceCache(Math.max(0, cacheTtlHours) * 3_600_000L, cacheMaxEntries);
+        if (cacheEnabled) {
+            log.info("路网距离缓存已启用: ttl={}h, maxEntries={}", cacheTtlHours, cacheMaxEntries);
+        }
     }
 
     public boolean isAvailable() {
@@ -69,7 +80,7 @@ public class RoadNetworkService {
     }
 
     /**
-     * 真实路网驾车距离（km）。
+     * 真实路网驾车距离（km），带缓存。
      *
      * @return 距离；路网不可用或查询失败返回 -1（调用方降级坐标近似）
      */
@@ -77,6 +88,13 @@ public class RoadNetworkService {
         if (!available) {
             return -1;
         }
+        if (cacheEnabled) {
+            return cache.getOrLoad(lat1, lon1, lat2, lon2, () -> query(lat1, lon1, lat2, lon2));
+        }
+        return query(lat1, lon1, lat2, lon2);
+    }
+
+    private double query(double lat1, double lon1, double lat2, double lon2) {
         try {
             GHRequest req = new GHRequest(lat1, lon1, lat2, lon2)
                     .setProfile("car")
@@ -93,10 +111,24 @@ public class RoadNetworkService {
         }
     }
 
+    /** 缓存统计（运维观测用）。 */
+    public String cacheStats() {
+        return cache.stats();
+    }
+
+    public double cacheHitRate() {
+        return cache.hitRate();
+    }
+
+    public void clearCache() {
+        cache.clear();
+    }
+
     @PreDestroy
     void close() {
         if (hopper != null) {
             hopper.close();
         }
+        log.info("路网服务关闭: {}", cache.stats());
     }
 }

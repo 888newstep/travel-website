@@ -137,6 +137,19 @@ logging:
   pattern:
     level: "%5p [${spring.application.name:-app},%X{traceId:-NA}]"
 
+# 街道级真路网（热点城市数据包 P2）
+# 未配置 osm-path 时 RoadNetworkService 自动降级为坐标近似，不阻塞启动
+travel:
+  roadnet:
+    # 单城 OSM PBF 路径（如南京所在省抽取）；留空 = 降级
+    osm-path: ${TRAVEL_ROADNET_OSM_PATH:}
+    # GraphHopper 图缓存目录（首次导入后复用，二次启动秒级加载）
+    graph-cache: ${TRAVEL_ROADNET_GRAPH_CACHE:./graph-cache}
+    # 距离缓存（天级 TTL，符合 README「失效分层」原则）
+    cache-enabled: ${TRAVEL_ROADNET_CACHE_ENABLED:true}
+    cache-ttl-hours: ${TRAVEL_ROADNET_CACHE_TTL_HOURS:24}
+    cache-max-entries: ${TRAVEL_ROADNET_CACHE_MAX_ENTRIES:200000}
+
 # Prometheus 指标仅内部网络可达（安全组不发布宿主端口）
 management:
   endpoints:

@@ -65,3 +65,8 @@ query
 .trae/
 .feisuan/
 .fastRequest/
+
+# ========== 街道级路网本地数据（大文件，不入仓库） ==========
+*.osm.pbf
+graph-cache/
+graph-cache-*/
