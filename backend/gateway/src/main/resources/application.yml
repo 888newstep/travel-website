@@ -85,7 +85,9 @@ springdoc:
 travel:
   security:
     cors:
-      allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080}
+      # 默认白名单包含 Vite 默认端口 3000（前端 dev server）与 5173/8080（历史端口）
+      # 生产通过 CORS_ALLOWED_ORIGINS 环境变量覆盖
+      allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080}
     api-docs-enabled: ${API_DOCS_ENABLED:true}
     headers:
       hsts-enabled: ${HSTS_ENABLED:false}
