@@ -19,7 +19,7 @@ import travel.route.service.QwenService;
 import travel.route.service.RouteService;
 
 @Service
-@Primary
+// @Primary // 2026-10-24 切换：AI问答改走RealAIAssistantServiceImpl（OpenAI兼容=本地Bionic），回退DashScope时恢复此注解
 @RequiredArgsConstructor
 public class RealQwenAssistantServiceImpl implements AIAssistantService {
 

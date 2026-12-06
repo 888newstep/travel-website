@@ -5,6 +5,13 @@ import com.alibaba.dashscope.aigc.generation.GenerationParam;
 import com.alibaba.dashscope.aigc.generation.GenerationResult;
 import com.alibaba.dashscope.common.Message;
 import com.alibaba.dashscope.common.Role;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -13,9 +20,12 @@ import travel.common.enums.ErrorCodeEnum;
 import travel.common.exception.BusinessException;
 import travel.common.utils.AICacheManager;
 
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 通义千问AI服务 - 带缓存优化
@@ -39,6 +49,18 @@ public class QwenService {
 
     @Value("${ai.qwen.enabled:true}")
     private Boolean enabled;
+
+    /** OpenAI 兼容端点（dots / 魔搭 / 本地 LM Studio）；配置后优先于 DashScope */
+    @Value("${ai.api-url:}")
+    private String openAiBaseUrl;
+
+    @Value("${ai.api-key:}")
+    private String openAiApiKey;
+
+    @Value("${ai.model:}")
+    private String openAiModel;
+
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private final AICacheManager cacheManager;
 
@@ -64,6 +86,10 @@ public class QwenService {
      */
     private String callQwenAPI(String userMessage, String systemPrompt) {
         ensureAvailable();
+        // 优先走 OpenAI 兼容端点（dots 等），否则回退 DashScope SDK
+        if (isOpenAiCompatible()) {
+            return callOpenAiCompatible(userMessage, systemPrompt);
+        }
         try {
             Generation gen = new Generation();
 
@@ -318,12 +344,88 @@ public class QwenService {
     }
 
     private void ensureAvailable() {
+        if (isOpenAiCompatible()) {
+            return;
+        }
         if (!Boolean.TRUE.equals(enabled)) {
             log.warn("通义千问服务未启用");
             throw new BusinessException(ErrorCodeEnum.SYSTEM_DEPENDENCY_ERROR);
         }
         if (apiKey == null || apiKey.isBlank()) {
             log.warn("通义千问 API Key 未配置");
+            throw new BusinessException(ErrorCodeEnum.SYSTEM_DEPENDENCY_ERROR);
+        }
+    }
+
+    /**
+     * 是否配置了 OpenAI 兼容端点（ai.api-url + ai.api-key 均非空）
+     */
+    private boolean isOpenAiCompatible() {
+        return openAiBaseUrl != null && !openAiBaseUrl.isBlank()
+                && openAiApiKey != null && !openAiApiKey.isBlank()
+                && openAiModel != null && !openAiModel.isBlank();
+    }
+
+    /**
+     * 调用 OpenAI 兼容端点（dots / 魔搭 / 本地 LM Studio）。
+     * 兼容 content 为空但 reasoning_content 有值的返回（部分推理模型）。
+     */
+    private String callOpenAiCompatible(String userMessage, String systemPrompt) {
+        String url = openAiBaseUrl.endsWith("/")
+                ? openAiBaseUrl + "chat/completions"
+                : openAiBaseUrl + "/chat/completions";
+        try {
+            Map<String, Object> body = new HashMap<>();
+            body.put("model", openAiModel);
+            List<Map<String, String>> messages = new ArrayList<>();
+            if (systemPrompt != null && !systemPrompt.isBlank()) {
+                Map<String, String> sys = new HashMap<>();
+                sys.put("role", "system");
+                sys.put("content", systemPrompt);
+                messages.add(sys);
+            }
+            Map<String, String> user = new HashMap<>();
+            user.put("role", "user");
+            user.put("content", userMessage);
+            messages.add(user);
+            body.put("messages", messages);
+            body.put("temperature", temperature);
+            body.put("max_tokens", maxTokens);
+
+            OkHttpClient client = new OkHttpClient.Builder()
+                    .connectTimeout(30, TimeUnit.SECONDS)
+                    .readTimeout(180, TimeUnit.SECONDS)
+                    .writeTimeout(30, TimeUnit.SECONDS)
+                    .build();
+            Request request = new Request.Builder()
+                    .url(url)
+                    .addHeader("Authorization", "Bearer " + openAiApiKey)
+                    .addHeader("Content-Type", "application/json")
+                    .post(RequestBody.create(OBJECT_MAPPER.writeValueAsString(body), MediaType.parse("application/json")))
+                    .build();
+
+            try (Response response = client.newCall(request).execute()) {
+                if (!response.isSuccessful() || response.body() == null) {
+                    throw new IOException("OpenAI-compatible request failed: status=" + response.code());
+                }
+                JsonNode root = OBJECT_MAPPER.readTree(response.body().string());
+                JsonNode choices = root.path("choices");
+                if (!choices.isArray() || choices.isEmpty()) {
+                    throw new IOException("OpenAI-compatible response has no choices");
+                }
+                JsonNode message = choices.get(0).path("message");
+                String content = message.path("content").asText();
+                if (content == null || content.isBlank()) {
+                    content = message.path("reasoning_content").asText();
+                }
+                if (content == null || content.isBlank()) {
+                    throw new IOException("OpenAI-compatible response content is empty");
+                }
+                log.info("OpenAI 兼容 API 调用成功: model={}, 响应长度={}", openAiModel, content.length());
+                return content;
+            }
+        } catch (Exception e) {
+            log.error("OpenAI 兼容 API 调用失败: url={}, error={}", url, e.getMessage(), e);
             throw new BusinessException(ErrorCodeEnum.SYSTEM_DEPENDENCY_ERROR);
         }
     }
