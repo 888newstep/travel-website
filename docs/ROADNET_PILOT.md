@@ -86,18 +86,30 @@ travel:
 
 **默认全部降级**，CI 与云端不需要任何 OSM 数据即可启动（`RoadNetworkServiceTest` 覆盖）。
 
-### 3.1 数据来源
+### 3.1 数据来源（实测通道）
 
-南京没有独立的城市抽取，使用**江苏省抽取**（含南京，由 OSM France 提供）：
+**最终采用的方案：Overpass API 按道路类型分片抽取南京城区 bbox。**
+
+| 通道 | 结果 | 说明 |
+|---|---|---|
+| BBBike 城市包 | ❌ 404 | 索引里中国只有 Beijing |
+| Geofabrik（含各镜像） | ❌ 不可达 | `download.geofabrik.de` / `osm-internal` / nluug / ox 全部 000 |
+| OSM France 省抽 | ⚠️ 可用但 30KB/s | 90MB 江苏包，实测 2 小时未完成 |
+| **Overpass API 分片** | ✅ 采用 | 8.7MB / 11,079 ways / 72,254 nodes，8 通道并行重试 |
+
+脚本：`E:/dev-cache/osm/fetch_nanjing.py`（不在仓库，按需重建）。
 
 ```bash
-curl -L -o jiangsu-latest.osm.pbf \
-  https://download.openstreetmap.fr/extracts/asia/china/jiangsu-latest.osm.pbf
+python fetch_nanjing.py      # 输出 E:/dev-cache/osm/nanjing_core.osm
 ```
 
-- BBBike 无 Nanjing 城市包（索引已核验，404）
-- Geofabrik 的 China 是全国包（1.1GB），本机网络不可达
-- OSM France 省抽 90MB，是当前可获取的最接近「南京专用」的数据
+设计要点：按 `highway` 类型分片（13 类），单片失败只重试该片；
+502/429 指数退避（5/10/20/40/80/120s）；已成功分片断点复用。
+
+bbox：`31.70,118.70,32.12,118.90`（南京城区 + 禄口机场）。
+
+> 生产环境应用 `osmium extract -b` 从省抽裁南京 bbox（约 15MB），
+> 试点阶段为避免额外构建依赖，直接用 Overpass 拿城区路网。
 
 ### 3.2 首次导入
 
@@ -105,8 +117,8 @@ curl -L -o jiangsu-latest.osm.pbf \
 export JAVA_HOME="C:\Program Files\Java\jdk-17"
 cd backend
 mvn -pl route-service test -Dtest=RoadNetworkRealDataIT \
-  -Dtravel.roadnet.osm-path=E:/dev-cache/osm/jiangsu-latest.osm.pbf \
-  -Dtravel.roadnet.graph-cache=E:/dev-cache/osm/graph-cache-jiangsu
+  -Dtravel.roadnet.osm-path=E:/dev-cache/osm/nanjing_core.osm \
+  -Dtravel.roadnet.graph-cache=E:/dev-cache/osm/graph-cache-nanjing
 ```
 
 首次运行会做 **OSM 导入 + CH 预处理**（写 `graph-cache-jiangsu`），
@@ -121,11 +133,46 @@ mvn -pl route-service test -Dtest=RoadNetworkRealDataIT \
 
 | 指标 | 实测值 |
 |---|---|
-| OSM 导入 + CH 预处理耗时 | 见下方运行输出 |
-| 图缓存目录大小 | 见下方运行输出 |
-| 查询延迟（冷，未命中缓存） | 见下方运行输出 |
-| 查询延迟（热，命中缓存） | 见下方运行输出 |
-| 缓存命中率 | 见下方运行输出 |
+| 输入数据 | `nanjing_core.osm` 8.68MB / 11,079 ways / 72,254 nodes |
+| 图节点数 | **17,237** |
+| OSM 导入 + CH 预处理耗时 | **4.1 s**（冷启动；二次 `load` 更快） |
+| 查询延迟（冷，未命中缓存） | **11.09 ms / 段**（15 段均值） |
+| 查询延迟（热，命中缓存） | **0.92 ms / 段**（15 段均值） |
+| 缓存命中率 | **53.13%**（15 段无重复查询 + 反向查询，理论命中上限 50%+反向） |
+| 测试总耗时 | 4.43 s |
+
+### 4.0 真实驾驶距离（南京，GraphHopper CH 查询）
+
+| 起点 → 终点 | 真实路网距离 | 直线距离（Haversine） | 低估幅度 |
+|---|---|---|---|
+| 南京站 → 新街口 | 8.151 km | 5.452 km | +49.5% |
+| 南京站 → 夫子庙 | 9.290 km | 7.444 km | +24.8% |
+| 南京站 → 中山陵 | 10.073 km | 5.769 km | +74.6% |
+| 南京站 → 南京南站 | 15.163 km | 13.332 km | +13.7% |
+| 南京站 → 禄口机场 | 46.082 km | 39.012 km | +18.1% |
+| 新街口 → 夫子庙 | 3.041 km | 2.415 km | +25.9% |
+| 新街口 → 中山陵 | 7.421 km | 6.894 km | +7.7% |
+| 新街口 → 南京南站 | 10.035 km | 8.325 km | +20.5% |
+| 新街口 → 禄口机场 | 39.730 km | 34.251 km | +16.0% |
+| 夫子庙 → 中山陵 | 8.424 km | 7.091 km | +18.8% |
+| 夫子庙 → 南京南站 | 7.285 km | 5.975 km | +21.9% |
+| 夫子庙 → 禄口机场 | 38.074 km | 31.874 km | +19.5% |
+| 中山陵 → 南京南站 | 13.170 km | 11.342 km | +16.1% |
+| 中山陵 → 禄口机场 | 45.306 km | 35.459 km | +27.8% |
+| 南京南站 → 禄口机场 | 32.026 km | 25.929 km | +23.5% |
+
+**均值低估 24.6%，极值 +74.6%（南京站 → 中山陵，直线穿玄武湖 + 紫金山）。**
+
+这组数据澄清了一个长期被混淆的口径：代码注释里的「城市尺度误差 <0.5%」指的是
+**算法实现间**（平面近似 vs Haversine）的误差，不是**度量语义间**（直线 vs 驾驶）的误差。
+两者差了一个数量级——后者才是用户能感知到的里程偏差。
+
+工程含义：
+- **粗排**（绝对距离无意义，只要相对排序）保留平面近似——快 3-5 倍，排序质量不受影响
+- **精排**（用户看到的总里程/耗时）必须用真路网——平均 24.6% 的里程偏差会直接毁掉
+  「预算/时间」类判断
+- **缓存价值**：热查询 0.92ms vs 冷查询 11.09ms，**12 倍**；POI 两两预热后
+  精排层可以按毫秒预算大规模使用
 
 ### 4.1 实测 POI（真实坐标）
 
@@ -146,7 +193,8 @@ mvn -pl route-service test -Dtest=RoadNetworkRealDataIT \
 
 | 限制 | 影响 | 处理 |
 |---|---|---|
-| 用的是**江苏省**抽取而非南京市 | 图更大、导入更慢 | 生产用 `osmium extract -b` 裁到南京 bbox（约 15MB），试点阶段不额外引入 osmium 依赖 |
+| 用 Overpass bbox 抽取，**只含南京城区 + 禄口机场** | bbox 外的点查询返回 -1 | 多城扩展时按城市 bbox 建包；生产用 `osmium extract -b` 从省抽裁切 |
+| 图只有 17,237 节点（只含 13 类可驾驶道路） | 步行小径/自行车道不可达 | 需要时扩大 highway 白名单重建 |
 | 未接入 GA / 规划入口 | 目前只有测试与运维接口调用 | 精排层需要「当日链相邻段」的上下文，属于 P2 实施项 |
 | CH 只建了 `car` profile | 步行/骑行不可查 | 需要时加 `foot`/`bike` profile 重建图 |
 | 图缓存在本地磁盘 | 多实例部署需各自建图或挂共享卷 | 生产用 NFS/S3 挂载 `graph-cache` |

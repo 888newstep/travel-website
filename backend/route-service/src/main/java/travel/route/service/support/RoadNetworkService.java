@@ -5,6 +5,8 @@ import com.graphhopper.GHResponse;
 import com.graphhopper.GraphHopper;
 import com.graphhopper.config.Profile;
 import com.graphhopper.config.CHProfile;
+import com.graphhopper.json.Statement;
+import com.graphhopper.util.CustomModel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -51,8 +53,18 @@ public class RoadNetworkService {
                 h = new GraphHopper();
                 h.setOSMFile(osmPath);
                 h.setGraphHopperLocation(graphCache);
-                // GH 9.x：Profile 只有 name/weighting/customModel，vehicle 由编码器自动匹配
-                h.setProfiles(new Profile("car").setWeighting("fastest"));
+                // GH 9.x：weighting=fastest 已被废弃，必须用 custom + CustomModel 表达
+                // （GH 明确要求：用 custom model 降权 road_access == DESTINATION）
+                // road_access 是 CustomModel 依赖的编码值，必须显式声明，否则导入报
+                // "Encoded values missing: road_access"
+                h.setEncodedValuesString("road_access, car_average_speed");
+                CustomModel carModel = new CustomModel();
+                // GH 要求 speed/priority 各至少一条初始语句；speed 保持 1 倍（用编码器默认限速）
+                // GH 表达式编译器：首个 block 必须是无条件语句，或由 if/else 成块闭合
+                carModel.addToSpeed(Statement.If("true", Statement.Op.LIMIT, "car_average_speed"));
+                carModel.addToPriority(Statement.If("road_access == DESTINATION", Statement.Op.MULTIPLY, "0"));
+                carModel.addToPriority(Statement.Else(Statement.Op.MULTIPLY, "1"));
+                h.setProfiles(new Profile("car").setCustomModel(carModel));
                 h.getCHPreparationHandler()
                         .setCHProfiles(new CHProfile("car"));
                 h.importOrLoad();
