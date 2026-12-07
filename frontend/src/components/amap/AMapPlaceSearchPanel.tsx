@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { SafeImage } from '../common/SafeImage'
 import { attractionApi, type AMapPlaceCandidate } from '../../api/attraction.api'
 import { isRequestTimeoutError, withRequestTimeout } from '../../lib/request'
 import { LoadingSpinner } from '../common/LoadingSpinner'
@@ -73,7 +74,13 @@ export function AMapPlaceSearchPanel({ keyword }: AMapPlaceSearchPanelProps) {
               key={item.poiId || `${item.name}-${index}`}
               className="overflow-hidden rounded-lg border border-slate-200 bg-white"
             >
-              {item.imageUrl ? <img src={item.imageUrl} alt={item.name} className="h-36 w-full object-cover" /> : null}
+              <SafeImage
+                src={item.imageUrl}
+                alt={item.name}
+                className="h-36 w-full object-cover"
+                fallbackClassName="h-36 w-full"
+                fallbackTone="slate"
+              />
               <div className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="font-semibold text-slate-900">{item.name}</h3>

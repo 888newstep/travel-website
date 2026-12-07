@@ -259,7 +259,8 @@ public class TravelNoteServiceImpl extends ServiceImpl<TravelNoteMapper, TravelN
             // 分页查询
             com.baomidou.mybatisplus.extension.plugins.pagination.Page<TravelNote> pageInfo = new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(page, size);
             page(pageInfo, queryWrapper);
-            
+            fillAuthors(pageInfo.getRecords());
+
             // 构建返回结果
             return pageInfo.getRecords().stream()
                     .map(note -> {
@@ -290,7 +291,8 @@ public class TravelNoteServiceImpl extends ServiceImpl<TravelNoteMapper, TravelN
             // 分页查询
             com.baomidou.mybatisplus.extension.plugins.pagination.Page<TravelNote> pageInfo = new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(page, size);
             page(pageInfo, queryWrapper);
-            
+            fillAuthors(pageInfo.getRecords());
+
             // 构建返回结果
             return pageInfo.getRecords().stream()
                     .map(note -> {
@@ -426,6 +428,7 @@ public class TravelNoteServiceImpl extends ServiceImpl<TravelNoteMapper, TravelN
             // 分页查询
             com.baomidou.mybatisplus.extension.plugins.pagination.Page<TravelNote> pageInfo = new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(page, size);
             page(pageInfo, queryWrapper);
+            fillAuthors(pageInfo.getRecords());
             
             // 构建返回结果
             return pageInfo.getRecords().stream()

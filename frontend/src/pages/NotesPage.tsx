@@ -1,5 +1,6 @@
 ﻿import { useCallback, useMemo, useRef, useState } from 'react'
 import { noteApi, type TravelNote } from '../api/note.api'
+import { SafeImage } from '../components/common/SafeImage'
 import { DetailDrawer } from '../components/common/DetailDrawer'
 import { DetailMetricsGrid, DetailTextCard } from '../components/common/DetailInfoBlocks'
 import { LoadingSpinner } from '../components/common/LoadingSpinner'
@@ -187,9 +188,13 @@ export function NotesPage() {
           <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {hotNotes.map((item) => (
               <article key={item.id} className="scenic-shell-soft surface-card-hover p-5">
-                {item.image ? (
-                  <img src={item.image} alt={item.title} className="mb-4 h-40 w-full rounded-2xl object-cover" />
-                ) : null}
+                <SafeImage
+                  src={item.image}
+                  alt={item.title}
+                  className="mb-4 h-40 w-full rounded-2xl object-cover"
+                  fallbackClassName="mb-4 h-40 w-full rounded-2xl"
+                  fallbackTone="amber"
+                />
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-medium text-slate-500">热门</span>
                   <span className="text-xs text-slate-400">{item.author || TEXT.ANONYMOUS}</span>

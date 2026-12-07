@@ -8,6 +8,7 @@ import travel.common.exception.BusinessException;
 import travel.common.mapper.user_community_mapper.TravelNoteCollectionMapper;
 import travel.common.mapper.user_community_mapper.TravelNoteMapper;
 import travel.common.mapper.user_community_mapper.TravelNoteTagMapper;
+import travel.common.mapper.user_community_mapper.UserMapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -62,7 +63,7 @@ class TravelNoteServiceImplTest {
         TravelNoteMapper noteMapper = mock(TravelNoteMapper.class);
         TravelNoteCollectionMapper collectionMapper = mock(TravelNoteCollectionMapper.class);
         TravelNoteServiceImpl service = spy(new TravelNoteServiceImpl(
-                mock(TravelNoteTagMapper.class), collectionMapper));
+                mock(TravelNoteTagMapper.class), collectionMapper, mock(UserMapper.class)));
         ReflectionTestUtils.setField(service, "baseMapper", noteMapper);
 
         TravelNote note = note(42);
@@ -83,7 +84,8 @@ class TravelNoteServiceImplTest {
     private TravelNoteServiceImpl service() {
         return spy(new TravelNoteServiceImpl(
                 mock(TravelNoteTagMapper.class),
-                mock(TravelNoteCollectionMapper.class)));
+                mock(TravelNoteCollectionMapper.class),
+                mock(UserMapper.class)));
     }
 
     private TravelNote note(Integer userId) {

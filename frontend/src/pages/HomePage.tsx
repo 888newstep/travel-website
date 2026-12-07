@@ -1,5 +1,6 @@
 ﻿import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { SafeImage } from '../components/common/SafeImage'
 import { attractionApi, type Attraction } from '../api/attraction.api'
 import { noteApi, type TravelNote } from '../api/note.api'
 import { routeCrudApi, type Route } from '../api/route.api'
@@ -125,13 +126,17 @@ export function HomePage() {
           {!loading && recommended.length ? (
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {recommended.map((item) => (
-                <article key={item.id} className="scenic-shell-soft surface-card-hover overflow-hidden">
-                  {firstImage(item) ? (
-                    <img src={firstImage(item)} alt={item.name} className="h-44 w-full object-cover" />
-                  ) : (
-                    <div className="h-44 bg-gradient-to-br from-sky-100 via-white to-emerald-100" />
-                  )}
-                  <div className="p-5">
+                <article
+                  key={item.id}
+                  className="scenic-shell-soft surface-card-hover flex flex-col overflow-hidden"
+                >
+                  <SafeImage
+                    src={firstImage(item)}
+                    alt={item.name}
+                    className="h-44 w-full object-cover"
+                    fallbackClassName="h-44 w-full"
+                  />
+                  <div className="flex flex-1 flex-col p-5">
                     <div className="flex items-center justify-between gap-3">
                       <h3 className="text-lg font-semibold text-slate-900">{item.name}</h3>
                       <span className="chip">推荐</span>
@@ -139,7 +144,7 @@ export function HomePage() {
                     <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-500">
                       {item.description || TEXT.NO_DESCRIPTION}
                     </p>
-                    <div className="mt-4 flex items-center justify-between text-sm">
+                    <div className="mt-auto flex items-center justify-between pt-4 text-sm">
                       <span className="text-slate-400">{item.rating ? `⭐ ${item.rating}` : TEXT.NO_RATING}</span>
                       <Link to="/attractions" className="feature-link">
                         查看详情 →

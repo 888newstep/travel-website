@@ -547,66 +547,66 @@ CREATE TABLE IF NOT EXISTS `ui_dictionary` (
 -- 城市 (15条)
 -- -------------------------------------------------------
 INSERT INTO city (name, country, province, latitude, longitude, description, cover_image) VALUES
-('北京', '中国', '北京', 39.9042, 116.4074, '中国首都，历史文化名城',                 'https://cityimg.com/beijing.jpg'),
-('上海', '中国', '上海', 31.2304, 121.4737, '中国经济中心，国际化大都市',             'https://cityimg.com/shanghai.jpg'),
-('广州', '中国', '广东', 23.1291, 113.2644, '华南地区经济中心，美食之都',             'https://cityimg.com/guangzhou.jpg'),
-('深圳', '中国', '广东', 22.5431, 114.0579, '中国改革开放前沿，科技创新城市',         'https://cityimg.com/shenzhen.jpg'),
-('成都', '中国', '四川', 30.5728, 104.0668, '西南地区中心城市，休闲文化之都',         'https://cityimg.com/chengdu.jpg'),
-('西安', '中国', '陕西', 34.3416, 108.9398, '十三朝古都，历史文化名城',               'https://cityimg.com/xian.jpg'),
-('杭州', '中国', '浙江', 30.2741, 120.1551, '江南水乡，风景秀丽',                     'https://cityimg.com/hangzhou.jpg'),
-('重庆', '中国', '重庆', 29.5630, 106.5516, '山城，火锅文化之都',                     'https://cityimg.com/chongqing.jpg'),
-('苏州', '中国', '江苏', 31.2989, 120.5853, '园林城市，江南水乡',                     'https://cityimg.com/suzhou.jpg'),
-('南京', '中国', '江苏', 32.0603, 118.7969, '六朝古都，人文荟萃',                     'https://cityimg.com/nanjing.jpg'),
-('武汉', '中国', '湖北', 30.5928, 114.3055, '九省通衢，樱花之城',                     'https://cityimg.com/wuhan.jpg'),
-('长沙', '中国', '湖南', 28.2282, 112.9388, '娱乐之都，美食天堂',                     'https://cityimg.com/changsha.jpg'),
-('厦门', '中国', '福建', 24.4798, 118.0894, '海上花园，文艺清新',                     'https://cityimg.com/xiamen.jpg'),
-('青岛', '中国', '山东', 36.0671, 120.3826, '帆船之都，啤酒之城',                     'https://cityimg.com/qingdao.jpg'),
-('昆明', '中国', '云南', 25.0389, 102.7183, '春城花都，四季如春',                     'https://cityimg.com/kunming.jpg');
+('北京', '中国', '北京', 39.9042, 116.4074, '中国首都，历史文化名城',                 'https://picsum.photos/seed/cityimg-beijing/800/500'),
+('上海', '中国', '上海', 31.2304, 121.4737, '中国经济中心，国际化大都市',             'https://picsum.photos/seed/cityimg-shanghai/800/500'),
+('广州', '中国', '广东', 23.1291, 113.2644, '华南地区经济中心，美食之都',             'https://picsum.photos/seed/cityimg-guangzhou/800/500'),
+('深圳', '中国', '广东', 22.5431, 114.0579, '中国改革开放前沿，科技创新城市',         'https://picsum.photos/seed/cityimg-shenzhen/800/500'),
+('成都', '中国', '四川', 30.5728, 104.0668, '西南地区中心城市，休闲文化之都',         'https://picsum.photos/seed/cityimg-chengdu/800/500'),
+('西安', '中国', '陕西', 34.3416, 108.9398, '十三朝古都，历史文化名城',               'https://picsum.photos/seed/cityimg-xian/800/500'),
+('杭州', '中国', '浙江', 30.2741, 120.1551, '江南水乡，风景秀丽',                     'https://picsum.photos/seed/cityimg-hangzhou/800/500'),
+('重庆', '中国', '重庆', 29.5630, 106.5516, '山城，火锅文化之都',                     'https://picsum.photos/seed/cityimg-chongqing/800/500'),
+('苏州', '中国', '江苏', 31.2989, 120.5853, '园林城市，江南水乡',                     'https://picsum.photos/seed/cityimg-suzhou/800/500'),
+('南京', '中国', '江苏', 32.0603, 118.7969, '六朝古都，人文荟萃',                     'https://picsum.photos/seed/cityimg-nanjing/800/500'),
+('武汉', '中国', '湖北', 30.5928, 114.3055, '九省通衢，樱花之城',                     'https://picsum.photos/seed/cityimg-wuhan/800/500'),
+('长沙', '中国', '湖南', 28.2282, 112.9388, '娱乐之都，美食天堂',                     'https://picsum.photos/seed/cityimg-changsha/800/500'),
+('厦门', '中国', '福建', 24.4798, 118.0894, '海上花园，文艺清新',                     'https://picsum.photos/seed/cityimg-xiamen/800/500'),
+('青岛', '中国', '山东', 36.0671, 120.3826, '帆船之都，啤酒之城',                     'https://picsum.photos/seed/cityimg-qingdao/800/500'),
+('昆明', '中国', '云南', 25.0389, 102.7183, '春城花都，四季如春',                     'https://picsum.photos/seed/cityimg-kunming/800/500');
 
 -- -------------------------------------------------------
 -- 用户 (15条, 密码列为 BCrypt 哈希示例值)
 -- -------------------------------------------------------
 INSERT INTO `user` (username, email, password, avatar, phone) VALUES
-('zhangsan',    'zhangsan@example.com',    '$2a$10$JL77.aW4Cm17w2DTn8hozut4F/U3zouGqD4XUUNy2XgR6Cu6jG7Bm', 'https://avatar1.com/1.jpg',  '13800138001'),
-('lisi',        'lisi@example.com',        '$2a$10$yOBX0TAHFrczMPIMu4RL2.c62qYmdI3YgVJMfNnDvZ54RXY4Ooh5q', 'https://avatar1.com/2.jpg',  '13800138002'),
-('wangwu',      'wangwu@example.com',      '$2a$10$67/c/Hg0.YC7xEJX2KfRbem6Fiktn0OHH1rtnvLDb66AZsjnbI8Jm', 'https://avatar1.com/3.jpg',  '13800138003'),
-('zhaoliu',     'zhaoliu@example.com',     '$2a$10$3K/F9lWZxs8csoOQId00Ru5nkGNCarZzqPVeEDNxHKsrnDzrGXvfi', 'https://avatar1.com/4.jpg',  '13800138004'),
-('sunqi',       'sunqi@example.com',       '$2a$10$CwYKWocvl7ZOrMP.4bAYpOLg9ZPmeRC7uoxOSPZ02vmyLtmgN1rtW', 'https://avatar1.com/5.jpg',  '13800138005'),
-('zhouba',      'zhouba@example.com',      '$2a$10$FdTTD8lsdbFUfwrAD1m/q.D.f.8p0BK8GigagBkRZAn0qNV.cRhXa', 'https://avatar1.com/6.jpg',  '13800138006'),
-('wujiu',       'wujiu@example.com',       '$2a$10$I.nutD/sVdFCzwChgkofY.vRgiC.VhmychiHx.K06eRxaV.P/Z21.', 'https://avatar1.com/7.jpg',  '13800138007'),
-('zhengshi',    'zhengshi@example.com',    '$2a$10$E5z0QgnDEcQzq15QCzfUleUAfAREt234pS0k4cmE3zJId4TpzJfGC', 'https://avatar1.com/8.jpg',  '13800138008'),
-('chenshiyi',   'chenshiyi@example.com',   '$2a$10$2y7fXBk5V0ZCWu3AK1OvSuuEdAn8HjnJexhJmS8prhpA4sUSpkZCi', 'https://avatar1.com/9.jpg',  '13800138009'),
-('liuqian',     'liuqian@example.com',     '$2a$10$ekn/U8OP.H2H3FWP1X8cCe.XZDPzlJVVVmJ670JmMCl5Uz4JUU0Cy', 'https://avatar1.com/10.jpg', '13800138010'),
-('huangyi',     'huangyi@example.com',     '$2a$10$Lu.GnomXrNl3uLRReufCaeZjZCbha2zh3pzziLcN2TqtSD23s408O', 'https://avatar1.com/11.jpg', '13800138011'),
-('xulei',       'xulei@example.com',       '$2a$10$4lP0at/I8ro8PqFn5iySyu52ubxlC2XxY/kwW.RY1NSqcbn/Ljxmu', 'https://avatar1.com/12.jpg', '13800138012'),
-('mayun',       'mayun@example.com',       '$2a$10$6aCKgOlighaUdHeCUEt4hOQ5fy.KkQ.fQJuSZaEEsnLx.uu/V0wZu', 'https://avatar1.com/13.jpg', '13800138013'),
-('linfen',      'linfen@example.com',      '$2a$10$BdBh0WqZ/IM1pTXR6R5URO2OL.pugQpmNv6GRwaGuJWNokGGeUrJO', 'https://avatar1.com/14.jpg', '13800138014'),
-('guoxia',      'guoxia@example.com',      '$2a$10$1jHY2Gus82LoopnsgdcLNO98VG1CbXx2bmiVQAY8c9brRrIldsIIK', 'https://avatar1.com/15.jpg', '13800138015');
+('zhangsan',    'zhangsan@example.com',    '$2a$10$JL77.aW4Cm17w2DTn8hozut4F/U3zouGqD4XUUNy2XgR6Cu6jG7Bm', 'https://picsum.photos/seed/avatar-1/200/200',  '13800138001'),
+('lisi',        'lisi@example.com',        '$2a$10$yOBX0TAHFrczMPIMu4RL2.c62qYmdI3YgVJMfNnDvZ54RXY4Ooh5q', 'https://picsum.photos/seed/avatar-2/200/200',  '13800138002'),
+('wangwu',      'wangwu@example.com',      '$2a$10$67/c/Hg0.YC7xEJX2KfRbem6Fiktn0OHH1rtnvLDb66AZsjnbI8Jm', 'https://picsum.photos/seed/avatar-3/200/200',  '13800138003'),
+('zhaoliu',     'zhaoliu@example.com',     '$2a$10$3K/F9lWZxs8csoOQId00Ru5nkGNCarZzqPVeEDNxHKsrnDzrGXvfi', 'https://picsum.photos/seed/avatar-4/200/200',  '13800138004'),
+('sunqi',       'sunqi@example.com',       '$2a$10$CwYKWocvl7ZOrMP.4bAYpOLg9ZPmeRC7uoxOSPZ02vmyLtmgN1rtW', 'https://picsum.photos/seed/avatar-5/200/200',  '13800138005'),
+('zhouba',      'zhouba@example.com',      '$2a$10$FdTTD8lsdbFUfwrAD1m/q.D.f.8p0BK8GigagBkRZAn0qNV.cRhXa', 'https://picsum.photos/seed/avatar-6/200/200',  '13800138006'),
+('wujiu',       'wujiu@example.com',       '$2a$10$I.nutD/sVdFCzwChgkofY.vRgiC.VhmychiHx.K06eRxaV.P/Z21.', 'https://picsum.photos/seed/avatar-7/200/200',  '13800138007'),
+('zhengshi',    'zhengshi@example.com',    '$2a$10$E5z0QgnDEcQzq15QCzfUleUAfAREt234pS0k4cmE3zJId4TpzJfGC', 'https://picsum.photos/seed/avatar-8/200/200',  '13800138008'),
+('chenshiyi',   'chenshiyi@example.com',   '$2a$10$2y7fXBk5V0ZCWu3AK1OvSuuEdAn8HjnJexhJmS8prhpA4sUSpkZCi', 'https://picsum.photos/seed/avatar-9/200/200',  '13800138009'),
+('liuqian',     'liuqian@example.com',     '$2a$10$ekn/U8OP.H2H3FWP1X8cCe.XZDPzlJVVVmJ670JmMCl5Uz4JUU0Cy', 'https://picsum.photos/seed/avatar-10/200/200', '13800138010'),
+('huangyi',     'huangyi@example.com',     '$2a$10$Lu.GnomXrNl3uLRReufCaeZjZCbha2zh3pzziLcN2TqtSD23s408O', 'https://picsum.photos/seed/avatar-11/200/200', '13800138011'),
+('xulei',       'xulei@example.com',       '$2a$10$4lP0at/I8ro8PqFn5iySyu52ubxlC2XxY/kwW.RY1NSqcbn/Ljxmu', 'https://picsum.photos/seed/avatar-12/200/200', '13800138012'),
+('mayun',       'mayun@example.com',       '$2a$10$6aCKgOlighaUdHeCUEt4hOQ5fy.KkQ.fQJuSZaEEsnLx.uu/V0wZu', 'https://picsum.photos/seed/avatar-13/200/200', '13800138013'),
+('linfen',      'linfen@example.com',      '$2a$10$BdBh0WqZ/IM1pTXR6R5URO2OL.pugQpmNv6GRwaGuJWNokGGeUrJO', 'https://picsum.photos/seed/avatar-14/200/200', '13800138014'),
+('guoxia',      'guoxia@example.com',      '$2a$10$1jHY2Gus82LoopnsgdcLNO98VG1CbXx2bmiVQAY8c9brRrIldsIIK', 'https://picsum.photos/seed/avatar-15/200/200', '13800138015');
 
 -- -------------------------------------------------------
 -- 景点 (20条)
 -- -------------------------------------------------------
 INSERT INTO attraction (name, city_id, address, description, ticket_price, opening_hours, latitude, longitude, images, rating, view_count) VALUES
-('故宫博物院',      1,  '北京市东城区景山前街4号',            '明清皇家宫殿，世界文化遗产',           60.00,  '8:30-17:00（周一闭馆）',  39.916527, 116.390189, '["https://attracimg.com/gugong1.jpg","https://attracimg.com/gugong2.jpg"]',                    4.9, 125800),
-('八达岭长城',      1,  '北京市延庆区军都山关沟古道北口',      '万里长城的精华段',                     40.00,  '7:30-17:30',              40.357494, 115.992817, '["https://attracimg.com/greatwall1.jpg","https://attracimg.com/greatwall2.jpg"]',              4.8,  98600),
-('天坛公园',        1,  '北京市东城区天坛内东里7号',            '明清两代皇帝祭天的场所',               15.00,  '6:00-21:00',              39.883355, 116.407281, '["https://attracimg.com/tiantan1.jpg","https://attracimg.com/tiantan2.jpg"]',                  4.7,  65400),
-('上海迪士尼乐园',  2,  '上海市浦东新区川沙新镇申迪北路753号', '魔法主题乐园',                         435.00, '9:00-21:30',              31.144258, 121.657004, '["https://attracimg.com/disney1.jpg","https://attracimg.com/disney2.jpg"]',                    4.7, 156200),
-('外滩',            2,  '上海市黄浦区中山东一路',               '上海城市象征，万国建筑博览群',          0.00,   '全天开放',                31.230454, 121.490170, '["https://attracimg.com/thebund1.jpg","https://attracimg.com/thebund2.jpg"]',                  4.8, 210500),
-('广州塔',          3,  '广州市海珠区阅江西路222号',            '中国第一高塔，小蛮腰',                 150.00, '9:30-22:30',              23.114157, 113.318985, '["https://attracimg.com/guangzhouta1.jpg","https://attracimg.com/guangzhouta2.jpg"]',          4.7,  89300),
-('宽窄巷子',        5,  '成都市青羊区金河路口宽窄巷子',         '明清民居建筑群，成都特色',              0.00,   '全天开放',                30.579414, 104.064853, '["https://attracimg.com/kuanzhai1.jpg","https://attracimg.com/kuanzhai2.jpg"]',                4.6,  76500),
-('都江堰',          5,  '成都市都江堰市公园路',                 '世界文化遗产，千年水利工程',           80.00,  '8:00-18:00',              30.571230, 103.361888, '["https://attracimg.com/dujiangyan1.jpg","https://attracimg.com/dujiangyan2.jpg"]',            4.8,  54300),
-('兵马俑博物馆',    6,  '西安市临潼区秦陵北路',                 '世界第八大奇迹',                       120.00, '8:30-18:00',              34.387522, 109.276605, '["https://attracimg.com/bingmayong1.jpg","https://attracimg.com/bingmayong2.jpg"]',            4.9, 132700),
-('大雁塔',          6,  '西安市雁塔区雁塔南路',                 '唐代佛教建筑艺术的杰作',               50.00,  '8:00-17:30',              34.219790, 108.959542, '["https://attracimg.com/dayanta1.jpg","https://attracimg.com/dayanta2.jpg"]',                  4.7,  98700),
-('西湖',            7,  '杭州市西湖区西湖风景区',                '中国十大风景名胜之一',                 0.00,   '全天开放',                30.259068, 120.145617, '["https://attracimg.com/xihu1.jpg","https://attracimg.com/xihu2.jpg"]',                        4.9, 235800),
-('灵隐寺',          7,  '杭州市西湖区法云弄1号',                '江南著名古刹，佛教圣地',               45.00,  '7:00-18:15',              30.243420, 120.099284, '["https://attracimg.com/lingyinsi1.jpg","https://attracimg.com/lingyinsi2.jpg"]',              4.8,  87600),
-('洪崖洞',          8,  '重庆市渝中区嘉陵江滨江路88号',          '吊脚楼建筑群，夜景绝美',                0.00,   '11:00-23:00',             29.564740, 106.501402, '["https://attracimg.com/hongyadong1.jpg","https://attracimg.com/hongyadong2.jpg"]',            4.8, 187600),
-('拙政园',          9,  '苏州市姑苏区东北街178号',              '中国四大名园之一',                     80.00,  '7:30-17:30',              31.323270, 120.629720, '["https://attracimg.com/zhuozhengyuan1.jpg","https://attracimg.com/zhuozhengyuan2.jpg"]',      4.8,  76500),
-('中山陵',          10, '南京市玄武区中山门外石象路7号',        '孙中山先生陵寝，气势恢宏',              0.00,   '8:30-17:00（周一闭馆）',  32.064470, 118.848140, '["https://attracimg.com/zhongshanling1.jpg","https://attracimg.com/zhongshanling2.jpg"]',      4.8, 112400),
-('黄鹤楼',          11, '武汉市武昌区蛇山西山坡特1号',          '天下江山第一楼',                       70.00,  '8:00-18:00',              30.543876, 114.296993, '["https://attracimg.com/huanghelou1.jpg","https://attracimg.com/huanghelou2.jpg"]',            4.7,  98700),
-('岳麓山',          12, '长沙市岳麓区登高路58号',               '南岳七十二峰之一，千年学府',            0.00,   '6:00-23:00',              28.207680, 112.934390, '["https://attracimg.com/yuelushan1.jpg","https://attracimg.com/yuelushan2.jpg"]',              4.6,  65400),
-('鼓浪屿',          13, '厦门市思明区鼓浪屿',                   '海上花园，钢琴之岛',                   35.00,  '全天开放',                24.447780, 118.066230, '["https://attracimg.com/gulangyu1.jpg","https://attracimg.com/gulangyu2.jpg"]',                4.8, 143200),
-('崂山',            14, '青岛市崂山区梅岭路29号',               '海上第一名山，道教名山',               90.00,  '7:00-17:30',              36.188123, 120.629318, '["https://attracimg.com/laoshan1.jpg","https://attracimg.com/laoshan2.jpg"]',                  4.6,  76500),
-('石林',            15, '昆明市石林彝族自治县',                 '世界自然遗产，喀斯特地貌奇观',         175.00, '7:30-18:00',              24.823490, 103.323724, '["https://attracimg.com/shilin1.jpg","https://attracimg.com/shilin2.jpg"]',                    4.5,  54300);
+('故宫博物院',      1,  '北京市东城区景山前街4号',            '明清皇家宫殿，世界文化遗产',           60.00,  '8:30-17:00（周一闭馆）',  39.916527, 116.390189, '["https://picsum.photos/seed/attracimg-gugong1/800/500","https://picsum.photos/seed/attracimg-gugong2/800/500"]',                    4.9, 125800),
+('八达岭长城',      1,  '北京市延庆区军都山关沟古道北口',      '万里长城的精华段',                     40.00,  '7:30-17:30',              40.357494, 115.992817, '["https://picsum.photos/seed/attracimg-greatwall1/800/500","https://picsum.photos/seed/attracimg-greatwall2/800/500"]',              4.8,  98600),
+('天坛公园',        1,  '北京市东城区天坛内东里7号',            '明清两代皇帝祭天的场所',               15.00,  '6:00-21:00',              39.883355, 116.407281, '["https://picsum.photos/seed/attracimg-tiantan1/800/500","https://picsum.photos/seed/attracimg-tiantan2/800/500"]',                  4.7,  65400),
+('上海迪士尼乐园',  2,  '上海市浦东新区川沙新镇申迪北路753号', '魔法主题乐园',                         435.00, '9:00-21:30',              31.144258, 121.657004, '["https://picsum.photos/seed/attracimg-disney1/800/500","https://picsum.photos/seed/attracimg-disney2/800/500"]',                    4.7, 156200),
+('外滩',            2,  '上海市黄浦区中山东一路',               '上海城市象征，万国建筑博览群',          0.00,   '全天开放',                31.230454, 121.490170, '["https://picsum.photos/seed/attracimg-thebund1/800/500","https://picsum.photos/seed/attracimg-thebund2/800/500"]',                  4.8, 210500),
+('广州塔',          3,  '广州市海珠区阅江西路222号',            '中国第一高塔，小蛮腰',                 150.00, '9:30-22:30',              23.114157, 113.318985, '["https://picsum.photos/seed/attracimg-guangzhouta1/800/500","https://picsum.photos/seed/attracimg-guangzhouta2/800/500"]',          4.7,  89300),
+('宽窄巷子',        5,  '成都市青羊区金河路口宽窄巷子',         '明清民居建筑群，成都特色',              0.00,   '全天开放',                30.579414, 104.064853, '["https://picsum.photos/seed/attracimg-kuanzhai1/800/500","https://picsum.photos/seed/attracimg-kuanzhai2/800/500"]',                4.6,  76500),
+('都江堰',          5,  '成都市都江堰市公园路',                 '世界文化遗产，千年水利工程',           80.00,  '8:00-18:00',              30.571230, 103.361888, '["https://picsum.photos/seed/attracimg-dujiangyan1/800/500","https://picsum.photos/seed/attracimg-dujiangyan2/800/500"]',            4.8,  54300),
+('兵马俑博物馆',    6,  '西安市临潼区秦陵北路',                 '世界第八大奇迹',                       120.00, '8:30-18:00',              34.387522, 109.276605, '["https://picsum.photos/seed/attracimg-bingmayong1/800/500","https://picsum.photos/seed/attracimg-bingmayong2/800/500"]',            4.9, 132700),
+('大雁塔',          6,  '西安市雁塔区雁塔南路',                 '唐代佛教建筑艺术的杰作',               50.00,  '8:00-17:30',              34.219790, 108.959542, '["https://picsum.photos/seed/attracimg-dayanta1/800/500","https://picsum.photos/seed/attracimg-dayanta2/800/500"]',                  4.7,  98700),
+('西湖',            7,  '杭州市西湖区西湖风景区',                '中国十大风景名胜之一',                 0.00,   '全天开放',                30.259068, 120.145617, '["https://picsum.photos/seed/attracimg-xihu1/800/500","https://picsum.photos/seed/attracimg-xihu2/800/500"]',                        4.9, 235800),
+('灵隐寺',          7,  '杭州市西湖区法云弄1号',                '江南著名古刹，佛教圣地',               45.00,  '7:00-18:15',              30.243420, 120.099284, '["https://picsum.photos/seed/attracimg-lingyinsi1/800/500","https://picsum.photos/seed/attracimg-lingyinsi2/800/500"]',              4.8,  87600),
+('洪崖洞',          8,  '重庆市渝中区嘉陵江滨江路88号',          '吊脚楼建筑群，夜景绝美',                0.00,   '11:00-23:00',             29.564740, 106.501402, '["https://picsum.photos/seed/attracimg-hongyadong1/800/500","https://picsum.photos/seed/attracimg-hongyadong2/800/500"]',            4.8, 187600),
+('拙政园',          9,  '苏州市姑苏区东北街178号',              '中国四大名园之一',                     80.00,  '7:30-17:30',              31.323270, 120.629720, '["https://picsum.photos/seed/attracimg-zhuozhengyuan1/800/500","https://picsum.photos/seed/attracimg-zhuozhengyuan2/800/500"]',      4.8,  76500),
+('中山陵',          10, '南京市玄武区中山门外石象路7号',        '孙中山先生陵寝，气势恢宏',              0.00,   '8:30-17:00（周一闭馆）',  32.064470, 118.848140, '["https://picsum.photos/seed/attracimg-zhongshanling1/800/500","https://picsum.photos/seed/attracimg-zhongshanling2/800/500"]',      4.8, 112400),
+('黄鹤楼',          11, '武汉市武昌区蛇山西山坡特1号',          '天下江山第一楼',                       70.00,  '8:00-18:00',              30.543876, 114.296993, '["https://picsum.photos/seed/attracimg-huanghelou1/800/500","https://picsum.photos/seed/attracimg-huanghelou2/800/500"]',            4.7,  98700),
+('岳麓山',          12, '长沙市岳麓区登高路58号',               '南岳七十二峰之一，千年学府',            0.00,   '6:00-23:00',              28.207680, 112.934390, '["https://picsum.photos/seed/attracimg-yuelushan1/800/500","https://picsum.photos/seed/attracimg-yuelushan2/800/500"]',              4.6,  65400),
+('鼓浪屿',          13, '厦门市思明区鼓浪屿',                   '海上花园，钢琴之岛',                   35.00,  '全天开放',                24.447780, 118.066230, '["https://picsum.photos/seed/attracimg-gulangyu1/800/500","https://picsum.photos/seed/attracimg-gulangyu2/800/500"]',                4.8, 143200),
+('崂山',            14, '青岛市崂山区梅岭路29号',               '海上第一名山，道教名山',               90.00,  '7:00-17:30',              36.188123, 120.629318, '["https://picsum.photos/seed/attracimg-laoshan1/800/500","https://picsum.photos/seed/attracimg-laoshan2/800/500"]',                  4.6,  76500),
+('石林',            15, '昆明市石林彝族自治县',                 '世界自然遗产，喀斯特地貌奇观',         175.00, '7:30-18:00',              24.823490, 103.323724, '["https://picsum.photos/seed/attracimg-shilin1/800/500","https://picsum.photos/seed/attracimg-shilin2/800/500"]',                    4.5,  54300);
 
 -- -------------------------------------------------------
 -- 交通工具 (9条)
@@ -626,21 +626,21 @@ INSERT INTO transport (name, type, icon_url, avg_speed_kmh, cost_per_km, co2_emi
 -- 路线 (15条)
 -- -------------------------------------------------------
 INSERT INTO route (title, description, city_id, duration_days, difficulty, cover_image, user_id, view_count, like_count, is_public) VALUES
-('北京经典3日游',     '涵盖故宫、长城等核心景点，感受古都魅力',         1,  3, '简单', 'https://routeimg.com/beijing3d.jpg',     1,  5620, 1258, TRUE),
-('北京深度5日游',     '故宫+长城+天坛+颐和园，全方位体验京城文化',     1,  5, '中等', 'https://routeimg.com/beijing5d.jpg',     10, 3450,  678, TRUE),
-('上海亲子2日游',     '迪士尼+外滩，适合家庭出行',                      2,  2, '简单', 'https://routeimg.com/shanghai2d.jpg',    2,  4890,  987, TRUE),
-('广州美食3日游',     '早茶+景点，品味岭南文化',                        3,  3, '简单', 'https://routeimg.com/guangzhou3d.jpg',   3,  3250,  765, TRUE),
-('成都休闲4日游',     '慢游宽窄巷子、都江堰，体验巴适生活',             5,  4, '中等', 'https://routeimg.com/chengdu4d.jpg',     4,  6120, 1342, TRUE),
-('西安历史5日游',     '深度探访十三朝古都，穿越千年时光',               6,  5, '中等', 'https://routeimg.com/xian5d.jpg',        5,  5980, 1123, TRUE),
-('西安经典3日游',     '兵马俑+大雁塔+回民街，经典不容错过',            6,  3, '简单', 'https://routeimg.com/xian3d.jpg',        11, 2780,  534, TRUE),
-('杭州诗意2日游',     '西湖+灵隐寺，感受江南韵味',                     7,  2, '简单', 'https://routeimg.com/hangzhou2d.jpg',    6,  7350, 1890, TRUE),
-('重庆山城3日游',     '洪崖洞+磁器口，体验立体城市',                   8,  3, '中等', 'https://routeimg.com/chongqing3d.jpg',   7,  4560,  876, TRUE),
-('苏州园林2日游',     '拙政园+平江路，品味园林艺术',                   9,  2, '简单', 'https://routeimg.com/suzhou2d.jpg',      8,  3890,  654, TRUE),
-('深圳科技1日游',     '腾讯滨海大厦+华强北，感受科技魅力',             4,  1, '简单', 'https://routeimg.com/shenzhen1d.jpg',    9,  2980,  432, TRUE),
-('南京民国2日游',     '中山陵+总统府+夫子庙，感受民国风情',             10, 2, '简单', 'https://routeimg.com/nanjing2d.jpg',     12, 1980,  345, TRUE),
-('武汉江湖3日游',     '黄鹤楼+东湖+户部巷，品江湖之城',                 11, 3, '中等', 'https://routeimg.com/wuhan3d.jpg',       13, 1650,  278, TRUE),
-('厦门鼓浪屿2日游',   '鼓浪屿+环岛路+曾厝垵，文艺清新之旅',            13, 2, '简单', 'https://routeimg.com/xiamen2d.jpg',      14, 3240,  567, TRUE),
-('青岛海滨3日游',     '崂山+栈桥+啤酒博物馆，山海之间',                 14, 3, '中等', 'https://routeimg.com/qingdao3d.jpg',     15, 2120,  398, TRUE);
+('北京经典3日游',     '涵盖故宫、长城等核心景点，感受古都魅力',         1,  3, '简单', 'https://picsum.photos/seed/routeimg-beijing3d/800/500',     1,  5620, 1258, TRUE),
+('北京深度5日游',     '故宫+长城+天坛+颐和园，全方位体验京城文化',     1,  5, '中等', 'https://picsum.photos/seed/routeimg-beijing5d/800/500',     10, 3450,  678, TRUE),
+('上海亲子2日游',     '迪士尼+外滩，适合家庭出行',                      2,  2, '简单', 'https://picsum.photos/seed/routeimg-shanghai2d/800/500',    2,  4890,  987, TRUE),
+('广州美食3日游',     '早茶+景点，品味岭南文化',                        3,  3, '简单', 'https://picsum.photos/seed/routeimg-guangzhou3d/800/500',   3,  3250,  765, TRUE),
+('成都休闲4日游',     '慢游宽窄巷子、都江堰，体验巴适生活',             5,  4, '中等', 'https://picsum.photos/seed/routeimg-chengdu4d/800/500',     4,  6120, 1342, TRUE),
+('西安历史5日游',     '深度探访十三朝古都，穿越千年时光',               6,  5, '中等', 'https://picsum.photos/seed/routeimg-xian5d/800/500',        5,  5980, 1123, TRUE),
+('西安经典3日游',     '兵马俑+大雁塔+回民街，经典不容错过',            6,  3, '简单', 'https://picsum.photos/seed/routeimg-xian3d/800/500',        11, 2780,  534, TRUE),
+('杭州诗意2日游',     '西湖+灵隐寺，感受江南韵味',                     7,  2, '简单', 'https://picsum.photos/seed/routeimg-hangzhou2d/800/500',    6,  7350, 1890, TRUE),
+('重庆山城3日游',     '洪崖洞+磁器口，体验立体城市',                   8,  3, '中等', 'https://picsum.photos/seed/routeimg-chongqing3d/800/500',   7,  4560,  876, TRUE),
+('苏州园林2日游',     '拙政园+平江路，品味园林艺术',                   9,  2, '简单', 'https://picsum.photos/seed/routeimg-suzhou2d/800/500',      8,  3890,  654, TRUE),
+('深圳科技1日游',     '腾讯滨海大厦+华强北，感受科技魅力',             4,  1, '简单', 'https://picsum.photos/seed/routeimg-shenzhen1d/800/500',    9,  2980,  432, TRUE),
+('南京民国2日游',     '中山陵+总统府+夫子庙，感受民国风情',             10, 2, '简单', 'https://picsum.photos/seed/routeimg-nanjing2d/800/500',     12, 1980,  345, TRUE),
+('武汉江湖3日游',     '黄鹤楼+东湖+户部巷，品江湖之城',                 11, 3, '中等', 'https://picsum.photos/seed/routeimg-wuhan3d/800/500',       13, 1650,  278, TRUE),
+('厦门鼓浪屿2日游',   '鼓浪屿+环岛路+曾厝垵，文艺清新之旅',            13, 2, '简单', 'https://picsum.photos/seed/routeimg-xiamen2d/800/500',      14, 3240,  567, TRUE),
+('青岛海滨3日游',     '崂山+栈桥+啤酒博物馆，山海之间',                 14, 3, '中等', 'https://picsum.photos/seed/routeimg-qingdao3d/800/500',     15, 2120,  398, TRUE);
 
 -- -------------------------------------------------------
 UPDATE route SET status = 'PUBLISHED' WHERE is_public = TRUE;
@@ -705,16 +705,16 @@ INSERT INTO attraction_realtime_status (attraction_id, weather, temperature, cro
 -- 游记 (10条)
 -- -------------------------------------------------------
 INSERT INTO travel_note (user_id, title, content, cover_image, city_id, views_count, likes_count, comments_count, is_public) VALUES
-(1,  '北京三日游攻略',      '第一天：故宫博物院深度游，感受皇家气派...',          'https://travelimg.com/note1.jpg',  1,  3200, 256, 0, TRUE),
-(2,  '上海迪士尼亲子游',    '带娃游玩迪士尼的完整攻略，从早到晚不踩坑...',        'https://travelimg.com/note2.jpg',  2,  5600, 432, 0, TRUE),
-(3,  '广州美食探店记',      '在广州吃遍老字号，从早茶到夜宵...',                  'https://travelimg.com/note3.jpg',  3,  2100, 189, 0, TRUE),
-(4,  '成都慢生活体验',      '在成都感受巴适生活，火锅茶馆一个都不能少...',        'https://travelimg.com/note4.jpg',  5,  4500, 378, 0, TRUE),
-(5,  '西安历史之旅',        '十三朝古都的深度探索，穿越千年时光...',              'https://travelimg.com/note5.jpg',  6,  3800, 312, 0, TRUE),
-(6,  '杭州西湖骑行记',      '环西湖骑行30公里，每一帧都是画...',                  'https://travelimg.com/note6.jpg',  7,  5200, 456, 0, TRUE),
-(7,  '重庆火锅地图',        '三天吃了八家火锅，这份重庆火锅地图请收好...',        'https://travelimg.com/note7.jpg',  8,  6800, 589, 0, TRUE),
-(10, '南京梧桐大道',        '秋天的南京是最美的，梧桐大道走九遍...',              'https://travelimg.com/note8.jpg',  10, 1900, 234, 0, TRUE),
-(12, '武汉樱花季',          '三月武汉，樱花如雪，东湖磨山最美赏樱地...',          'https://travelimg.com/note9.jpg',  11, 4300, 567, 0, TRUE),
-(14, '厦门文艺打卡',        '鼓浪屿+沙坡尾+猫街，厦门三天文艺之旅...',           'https://travelimg.com/note10.jpg', 13, 3600, 389, 0, TRUE);
+(1,  '北京三日游攻略',      '第一天：故宫博物院深度游，感受皇家气派...',          'https://picsum.photos/seed/travelimg-note1/800/500',  1,  3200, 256, 0, TRUE),
+(2,  '上海迪士尼亲子游',    '带娃游玩迪士尼的完整攻略，从早到晚不踩坑...',        'https://picsum.photos/seed/travelimg-note2/800/500',  2,  5600, 432, 0, TRUE),
+(3,  '广州美食探店记',      '在广州吃遍老字号，从早茶到夜宵...',                  'https://picsum.photos/seed/travelimg-note3/800/500',  3,  2100, 189, 0, TRUE),
+(4,  '成都慢生活体验',      '在成都感受巴适生活，火锅茶馆一个都不能少...',        'https://picsum.photos/seed/travelimg-note4/800/500',  5,  4500, 378, 0, TRUE),
+(5,  '西安历史之旅',        '十三朝古都的深度探索，穿越千年时光...',              'https://picsum.photos/seed/travelimg-note5/800/500',  6,  3800, 312, 0, TRUE),
+(6,  '杭州西湖骑行记',      '环西湖骑行30公里，每一帧都是画...',                  'https://picsum.photos/seed/travelimg-note6/800/500',  7,  5200, 456, 0, TRUE),
+(7,  '重庆火锅地图',        '三天吃了八家火锅，这份重庆火锅地图请收好...',        'https://picsum.photos/seed/travelimg-note7/800/500',  8,  6800, 589, 0, TRUE),
+(10, '南京梧桐大道',        '秋天的南京是最美的，梧桐大道走九遍...',              'https://picsum.photos/seed/travelimg-note8/800/500',  10, 1900, 234, 0, TRUE),
+(12, '武汉樱花季',          '三月武汉，樱花如雪，东湖磨山最美赏樱地...',          'https://picsum.photos/seed/travelimg-note9/800/500',  11, 4300, 567, 0, TRUE),
+(14, '厦门文艺打卡',        '鼓浪屿+沙坡尾+猫街，厦门三天文艺之旅...',           'https://picsum.photos/seed/travelimg-note10/800/500', 13, 3600, 389, 0, TRUE);
 
 -- -------------------------------------------------------
 -- 游记标签 (30条)
@@ -788,24 +788,24 @@ INSERT INTO notification (user_id, type, title, content, is_read) VALUES
 -- 餐厅 (18条)
 -- -------------------------------------------------------
 INSERT INTO restaurant (name, city_id, address, latitude, longitude, rating, price_level, average_cost, cuisine_type, feature, phone, opening_hours, image_url, description) VALUES
-('全聚德烤鸭店(前门店)',   1,  '北京市东城区前门大街32号',          39.8985, 116.3962, 4.6, 'high',   200.00, '北京菜', '老字号烤鸭',  '010-67011379', '11:00-21:00',              'https://restaurantimg.com/quanjude.jpg',       '百年老字号，北京烤鸭的代表'),
-('大董烤鸭店(工体店)',     1,  '北京市朝阳区工人体育场东路',        39.9321, 116.4508, 4.8, 'high',   350.00, '北京菜', '意境菜',      '010-65511808', '11:00-22:00',              'https://restaurantimg.com/dadong.jpg',         '新派北京菜，烤鸭酥而不腻'),
-('南翔馒头店',             2,  '上海市黄浦区豫园路85号',            31.2272, 121.4925, 4.5, 'medium', 80.00,  '上海菜', '小笼包',      '021-63554206', '7:00-20:30',               'https://restaurantimg.com/nanxiang.jpg',       '上海小笼包的代表，百年老店'),
-('绿波廊',                 2,  '上海市黄浦区豫园路115号',           31.2275, 121.4920, 4.4, 'medium', 120.00, '上海菜', '本帮菜',      '021-63280602', '11:00-14:00,17:00-21:00',  'https://restaurantimg.com/lvbolang.jpg',       '豫园内的老字号，接待过众多外国元首'),
-('广州酒家(文昌总店)',     3,  '广州市荔湾区文昌南路2号',          23.1175, 113.2462, 4.7, 'medium', 100.00, '粤菜',   '早茶点心',    '020-81380388', '7:00-22:00',               'https://restaurantimg.com/guangzhoujiujia.jpg','广州老字号，早茶文化代表'),
-('点都德(聚福楼店)',       3,  '广州市越秀区惠福东路470号',         23.1250, 113.2680, 4.6, 'low',    60.00,  '粤菜',   '新派早茶',    '020-83190707', '8:00-22:00',               'https://restaurantimg.com/diandude.jpg',       '新派早茶，年轻人喜爱的粤式点心'),
-('小龙坎火锅(春熙路店)',   5,  '成都市锦江区春熙路东段1号',         30.6578, 104.0820, 4.6, 'medium', 100.00, '川菜',   '重庆火锅',    '028-86666188', '11:00-次日2:00',           'https://restaurantimg.com/xiaolongkan.jpg',    '正宗重庆老火锅，麻辣鲜香'),
-('蜀九香火锅(玉林店)',     5,  '成都市武侯区玉林南路15号',          30.6270, 104.0485, 4.5, 'medium', 90.00,  '川菜',   '成都火锅',    '028-85561388', '10:00-23:00',              'https://restaurantimg.com/shujiuxiang.jpg',    '成都本地人最爱的火锅品牌之一'),
-('德发长饺子馆',           6,  '西安市碑林区钟楼广场西侧',          34.2610, 108.9420, 4.4, 'low',    50.00,  '西北菜', '饺子宴',      '029-87214060', '10:00-21:00',              'https://restaurantimg.com/defachang.jpg',      '中华老字号，饺子宴种类繁多'),
-('楼外楼(孤山路店)',       7,  '杭州市西湖区孤山路30号',            30.2525, 120.1410, 4.5, 'medium', 120.00, '浙菜',   '西湖醋鱼',    '0571-87969023','10:00-21:00',              'https://restaurantimg.com/louwailou.jpg',      '西湖边的百年老店，正宗杭帮菜'),
-('南京大牌档(夫子庙店)',   10, '南京市秦淮区夫子庙大石坝街48号',   32.0215, 118.7885, 4.5, 'medium', 80.00,  '苏菜',   '金陵小吃',    '025-52261777', '11:00-21:30',              'https://restaurantimg.com/nanjingdapaidang.jpg','金陵风味小吃汇集，民国风情浓郁'),
-('蔡林记(户部巷店)',       11, '武汉市武昌区户部巷内',              30.5472, 114.2947, 4.3, 'low',    25.00,  '鄂菜',   '热干面',      '027-88877888', '6:00-21:00',               'https://restaurantimg.com/cailinji.jpg',       '武汉热干面鼻祖，百年老字号'),
-('炊烟时代(步行街店)',     12, '长沙市天心区黄兴南路步行街内',      28.1920, 112.9730, 4.6, 'medium', 70.00,  '湘菜',   '小炒黄牛肉',  '0731-85115888','11:00-21:30',              'https://restaurantimg.com/chuiyanshidai.jpg',  '长沙人气湘菜馆，排队两小时也值得'),
-('临家闽南菜(环岛路店)',   13, '厦门市思明区环岛路书法广场旁',      24.4350, 118.0980, 4.5, 'medium', 90.00,  '闽菜',   '姜母鸭',      '0592-2089876', '11:00-21:00',              'https://restaurantimg.com/linjia.jpg',         '正宗闽南风味，海景餐厅'),
-('船歌鱼水饺(麦岛路店)',   14, '青岛市市南区麦岛路1号',             36.0650, 120.4250, 4.6, 'medium', 85.00,  '鲁菜',   '鱼水饺',      '0532-83881234','10:00-21:00',              'https://restaurantimg.com/chuangge.jpg',       '青岛特色鱼水饺，鲜到掉眉毛'),
-('翠湖宾馆中餐厅',         15, '昆明市五华区翠湖南路6号',           25.0430, 102.7040, 4.4, 'high',   150.00, '滇菜',   '过桥米线',    '0871-65158888','11:00-14:00,17:00-21:00',  'https://restaurantimg.com/cuihu.jpg',          '正宗云南过桥米线，汤鲜味美'),
-('厉家菜(金宝街店)',       1,  '北京市东城区金宝街68号',            39.9162, 116.4215, 4.9, 'high',   500.00, '北京菜', '宫廷菜',      '010-65228888', '11:30-14:00,17:30-21:30',  'https://restaurantimg.com/lijiacai.jpg',       '传奇宫廷菜，需提前一周预约'),
-('桂满陇(西湖银泰店)',     7,  '杭州市上城区延安路98号西湖银泰城',  30.2460, 120.1660, 4.4, 'medium', 90.00,  '浙菜',   '杭帮菜',      '0571-87068866','11:00-14:00,17:00-21:00',  'https://restaurantimg.com/guimanlong.jpg',     '新派杭帮菜，环境古色古香');
+('全聚德烤鸭店(前门店)',   1,  '北京市东城区前门大街32号',          39.8985, 116.3962, 4.6, 'high',   200.00, '北京菜', '老字号烤鸭',  '010-67011379', '11:00-21:00',              'https://picsum.photos/seed/restaurantimg-quanjude/800/500',       '百年老字号，北京烤鸭的代表'),
+('大董烤鸭店(工体店)',     1,  '北京市朝阳区工人体育场东路',        39.9321, 116.4508, 4.8, 'high',   350.00, '北京菜', '意境菜',      '010-65511808', '11:00-22:00',              'https://picsum.photos/seed/restaurantimg-dadong/800/500',         '新派北京菜，烤鸭酥而不腻'),
+('南翔馒头店',             2,  '上海市黄浦区豫园路85号',            31.2272, 121.4925, 4.5, 'medium', 80.00,  '上海菜', '小笼包',      '021-63554206', '7:00-20:30',               'https://picsum.photos/seed/restaurantimg-nanxiang/800/500',       '上海小笼包的代表，百年老店'),
+('绿波廊',                 2,  '上海市黄浦区豫园路115号',           31.2275, 121.4920, 4.4, 'medium', 120.00, '上海菜', '本帮菜',      '021-63280602', '11:00-14:00,17:00-21:00',  'https://picsum.photos/seed/restaurantimg-lvbolang/800/500',       '豫园内的老字号，接待过众多外国元首'),
+('广州酒家(文昌总店)',     3,  '广州市荔湾区文昌南路2号',          23.1175, 113.2462, 4.7, 'medium', 100.00, '粤菜',   '早茶点心',    '020-81380388', '7:00-22:00',               'https://picsum.photos/seed/restaurantimg-guangzhoujiujia/800/500','广州老字号，早茶文化代表'),
+('点都德(聚福楼店)',       3,  '广州市越秀区惠福东路470号',         23.1250, 113.2680, 4.6, 'low',    60.00,  '粤菜',   '新派早茶',    '020-83190707', '8:00-22:00',               'https://picsum.photos/seed/restaurantimg-diandude/800/500',       '新派早茶，年轻人喜爱的粤式点心'),
+('小龙坎火锅(春熙路店)',   5,  '成都市锦江区春熙路东段1号',         30.6578, 104.0820, 4.6, 'medium', 100.00, '川菜',   '重庆火锅',    '028-86666188', '11:00-次日2:00',           'https://picsum.photos/seed/restaurantimg-xiaolongkan/800/500',    '正宗重庆老火锅，麻辣鲜香'),
+('蜀九香火锅(玉林店)',     5,  '成都市武侯区玉林南路15号',          30.6270, 104.0485, 4.5, 'medium', 90.00,  '川菜',   '成都火锅',    '028-85561388', '10:00-23:00',              'https://picsum.photos/seed/restaurantimg-shujiuxiang/800/500',    '成都本地人最爱的火锅品牌之一'),
+('德发长饺子馆',           6,  '西安市碑林区钟楼广场西侧',          34.2610, 108.9420, 4.4, 'low',    50.00,  '西北菜', '饺子宴',      '029-87214060', '10:00-21:00',              'https://picsum.photos/seed/restaurantimg-defachang/800/500',      '中华老字号，饺子宴种类繁多'),
+('楼外楼(孤山路店)',       7,  '杭州市西湖区孤山路30号',            30.2525, 120.1410, 4.5, 'medium', 120.00, '浙菜',   '西湖醋鱼',    '0571-87969023','10:00-21:00',              'https://picsum.photos/seed/restaurantimg-louwailou/800/500',      '西湖边的百年老店，正宗杭帮菜'),
+('南京大牌档(夫子庙店)',   10, '南京市秦淮区夫子庙大石坝街48号',   32.0215, 118.7885, 4.5, 'medium', 80.00,  '苏菜',   '金陵小吃',    '025-52261777', '11:00-21:30',              'https://picsum.photos/seed/restaurantimg-nanjingdapaidang/800/500','金陵风味小吃汇集，民国风情浓郁'),
+('蔡林记(户部巷店)',       11, '武汉市武昌区户部巷内',              30.5472, 114.2947, 4.3, 'low',    25.00,  '鄂菜',   '热干面',      '027-88877888', '6:00-21:00',               'https://picsum.photos/seed/restaurantimg-cailinji/800/500',       '武汉热干面鼻祖，百年老字号'),
+('炊烟时代(步行街店)',     12, '长沙市天心区黄兴南路步行街内',      28.1920, 112.9730, 4.6, 'medium', 70.00,  '湘菜',   '小炒黄牛肉',  '0731-85115888','11:00-21:30',              'https://picsum.photos/seed/restaurantimg-chuiyanshidai/800/500',  '长沙人气湘菜馆，排队两小时也值得'),
+('临家闽南菜(环岛路店)',   13, '厦门市思明区环岛路书法广场旁',      24.4350, 118.0980, 4.5, 'medium', 90.00,  '闽菜',   '姜母鸭',      '0592-2089876', '11:00-21:00',              'https://picsum.photos/seed/restaurantimg-linjia/800/500',         '正宗闽南风味，海景餐厅'),
+('船歌鱼水饺(麦岛路店)',   14, '青岛市市南区麦岛路1号',             36.0650, 120.4250, 4.6, 'medium', 85.00,  '鲁菜',   '鱼水饺',      '0532-83881234','10:00-21:00',              'https://picsum.photos/seed/restaurantimg-chuangge/800/500',       '青岛特色鱼水饺，鲜到掉眉毛'),
+('翠湖宾馆中餐厅',         15, '昆明市五华区翠湖南路6号',           25.0430, 102.7040, 4.4, 'high',   150.00, '滇菜',   '过桥米线',    '0871-65158888','11:00-14:00,17:00-21:00',  'https://picsum.photos/seed/restaurantimg-cuihu/800/500',          '正宗云南过桥米线，汤鲜味美'),
+('厉家菜(金宝街店)',       1,  '北京市东城区金宝街68号',            39.9162, 116.4215, 4.9, 'high',   500.00, '北京菜', '宫廷菜',      '010-65228888', '11:30-14:00,17:30-21:30',  'https://picsum.photos/seed/restaurantimg-lijiacai/800/500',       '传奇宫廷菜，需提前一周预约'),
+('桂满陇(西湖银泰店)',     7,  '杭州市上城区延安路98号西湖银泰城',  30.2460, 120.1660, 4.4, 'medium', 90.00,  '浙菜',   '杭帮菜',      '0571-87068866','11:00-14:00,17:00-21:00',  'https://picsum.photos/seed/restaurantimg-guimanlong/800/500',     '新派杭帮菜，环境古色古香');
 
 -- -------------------------------------------------------
 -- 反馈 (6条)

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { SafeImage } from '../components/common/SafeImage'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   attractionApi,
@@ -238,13 +239,17 @@ export function AttractionsPage() {
       {!loading && items.length ? (
         <section className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {items.map((item) => (
-            <article key={item.id} className="scenic-shell-soft surface-card-hover overflow-hidden">
-              {getFirstImage(item) ? (
-                <img src={getFirstImage(item)} alt={item.name} className="h-44 w-full object-cover" />
-              ) : (
-                <div className="h-44 bg-gradient-to-br from-sky-100 via-white to-emerald-100" />
-              )}
-              <div className="p-5">
+            <article
+              key={item.id}
+              className="scenic-shell-soft surface-card-hover flex flex-col overflow-hidden"
+            >
+              <SafeImage
+                src={getFirstImage(item)}
+                alt={item.name}
+                className="h-44 w-full object-cover"
+                fallbackClassName="h-44 w-full"
+              />
+              <div className="flex flex-1 flex-col p-5">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <h2 className="text-lg font-semibold text-slate-900">{item.name}</h2>
                   <span className="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-medium text-slate-500">
@@ -254,12 +259,16 @@ export function AttractionsPage() {
                 <p className="line-clamp-3 text-sm leading-6 text-slate-500">
                   {item.description || TEXT.NO_DESCRIPTION}
                 </p>
-                <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-400">
+                <div className="mt-4 flex flex-wrap gap-2 pb-4 text-xs text-slate-400">
                   {item.address ? <span className="chip">{item.address}</span> : null}
                   {item.openingHours ? <span className="chip">{item.openingHours}</span> : null}
                   {item.price ? <span className="chip">¥{item.price}</span> : null}
                 </div>
-                <button type="button" onClick={() => openDetail(item)} className="btn-secondary mt-4 w-full">
+                <button
+                  type="button"
+                  onClick={() => openDetail(item)}
+                  className="btn-secondary mt-auto w-full"
+                >
                   查看详情
                 </button>
               </div>
@@ -282,11 +291,12 @@ export function AttractionsPage() {
           {detailImages.length ? (
             <div className="grid gap-3 sm:grid-cols-2">
               {detailImages.slice(0, 4).map((image, index) => (
-                <img
+                <SafeImage
                   key={`${image}-${index}`}
                   src={image}
                   alt={`${selectedItem?.name || '景点'}-${index + 1}`}
                   className="h-40 w-full rounded-2xl object-cover"
+                  fallbackClassName="h-40 w-full rounded-2xl"
                 />
               ))}
             </div>

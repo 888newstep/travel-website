@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { SafeImage } from '../components/common/SafeImage'
 import { restaurantApi, type Restaurant } from '../api/restaurant.api'
 import { LoadingSpinner } from '../components/common/LoadingSpinner'
 import { DEFAULT_CITY_ID } from '../constants'
@@ -240,20 +241,16 @@ export function RestaurantPage() {
               className="scenic-shell-soft surface-card-hover animate-scale-in overflow-hidden"
               style={{ animationDelay: `${index * 60}ms` }}
             >
-              {item.imageUrl ? (
-                <div className="relative overflow-hidden">
-                  <img
-                    src={item.imageUrl}
-                    alt={item.name}
-                    className="h-44 w-full object-cover transition duration-500 hover:scale-[1.03]"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-900/45 to-transparent" />
-                </div>
-              ) : (
-                <div className="relative h-44 bg-gradient-to-br from-sky-100 via-white to-emerald-100">
-                  <div className="scenic-orb scenic-orb-sky right-4 top-4 h-24 w-24 opacity-60" />
-                </div>
-              )}
+              <div className="relative overflow-hidden">
+                <SafeImage
+                  src={item.imageUrl}
+                  alt={item.name}
+                  className="h-44 w-full object-cover transition duration-500 hover:scale-[1.03]"
+                  fallbackClassName="h-44 w-full"
+                  fallbackTone="rose"
+                />
+                <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-900/45 to-transparent" />
+              </div>
               <div className="p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>

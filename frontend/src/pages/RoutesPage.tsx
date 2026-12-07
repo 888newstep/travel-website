@@ -1,5 +1,6 @@
 ﻿import { useEffect, useMemo, useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { SafeImage } from '../components/common/SafeImage'
 import { Link } from 'react-router-dom'
 import { collectionApi } from '../api/collection.api'
 import { commentApi, type RouteComment } from '../api/comment.api'
@@ -690,13 +691,13 @@ export function RoutesPage() {
             />
           ) : null}
 
-          {getRouteCover(activeDetail) ? (
-            <img
-              src={getRouteCover(activeDetail)}
-              alt={selectedRoute?.title || '路线封面'}
-              className="h-56 w-full rounded-3xl object-cover"
-            />
-          ) : null}
+          <SafeImage
+            src={getRouteCover(activeDetail)}
+            alt={selectedRoute?.title || '路线封面'}
+            className="h-56 w-full rounded-3xl object-cover"
+            fallbackClassName="h-56 w-full rounded-3xl"
+            fallbackTone="emerald"
+          />
 
           <DetailMetricsGrid items={routeMetricItems} />
 
