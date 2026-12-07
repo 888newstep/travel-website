@@ -4,13 +4,8 @@ import { LoadingDots } from '../components/common/LoadingDots'
 
 import type { ReactNode } from 'react'
 
-import { stringifyResult, useAIChatPage } from '../hooks/useAIChatPage'
-
-function ResultCard({ value }: { value: unknown }) {
-  return (
-    <pre className="scenic-shell-soft whitespace-pre-wrap p-4 text-xs text-slate-600">{stringifyResult(value)}</pre>
-  )
-}
+import { AIResultView } from '../components/ai/AIResultView'
+import { useAIChatPage } from '../hooks/useAIChatPage'
 
 function SectionHint({ title, description }: { title: string; description: string }) {
   return (
@@ -345,7 +340,7 @@ export function AIChatPage() {
             {recommendResults.length ? (
               <div className="mt-4 grid gap-4 md:grid-cols-2">
                 {recommendResults.map((item, index) => (
-                  <ResultCard key={index} value={item} />
+                  <AIResultView key={index} value={item} />
                 ))}
               </div>
             ) : null}
@@ -396,7 +391,7 @@ export function AIChatPage() {
           <FeedbackPanel error={itineraryError} loading={itineraryLoading}>
             {itineraryResult ? (
               <div className="mt-4">
-                <ResultCard value={itineraryResult} />
+                <AIResultView value={itineraryResult} />
               </div>
             ) : null}
           </FeedbackPanel>
@@ -440,7 +435,7 @@ export function AIChatPage() {
           <FeedbackPanel error={imageError} loading={imageLoading}>
             {imageResult ? (
               <div className="mt-4">
-                <ResultCard value={imageResult} />
+                <AIResultView value={imageResult} />
               </div>
             ) : null}
           </FeedbackPanel>
@@ -527,7 +522,7 @@ export function AIChatPage() {
           <FeedbackPanel error={planError} loading={planLoading}>
             {planResult ? (
               <div className="mt-4">
-                <ResultCard value={planResult} />
+                <AIResultView value={planResult} />
               </div>
             ) : null}
           </FeedbackPanel>

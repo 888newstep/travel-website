@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { SafeImage } from '../components/common/SafeImage'
+import { CuisineBanner } from '../components/restaurant/CuisineBanner'
 import { restaurantApi, type Restaurant } from '../api/restaurant.api'
 import { LoadingSpinner } from '../components/common/LoadingSpinner'
 import { DEFAULT_CITY_ID } from '../constants'
@@ -241,16 +241,7 @@ export function RestaurantPage() {
               className="scenic-shell-soft surface-card-hover animate-scale-in overflow-hidden"
               style={{ animationDelay: `${index * 60}ms` }}
             >
-              <div className="relative overflow-hidden">
-                <SafeImage
-                  src={item.imageUrl}
-                  alt={item.name}
-                  className="h-44 w-full object-cover transition duration-500 hover:scale-[1.03]"
-                  fallbackClassName="h-44 w-full"
-                  fallbackTone="rose"
-                />
-                <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-900/45 to-transparent" />
-              </div>
+              <CuisineBanner cuisineType={item.cuisineType} seed={item.name} />
               <div className="p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
