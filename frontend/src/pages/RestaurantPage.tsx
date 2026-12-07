@@ -100,7 +100,13 @@ export function RestaurantPage() {
               <StatTile label={'\u9910\u5385\u6570'} value={restaurants.length} />
               <StatTile
                 label={'\u641c\u7d22\u72b6\u6001'}
-                value={keyword.trim() ? '\u641c\u7d22\u4e2d' : '\u5168\u90e8'}
+                value={
+                  keyword.trim()
+                    ? loading
+                      ? '\u641c\u7d22\u4e2d'
+                      : '\u5173\u952e\u8bcd\u7b5b\u9009'
+                    : '\u5168\u90e8'
+                }
               />
               <StatTile label={'\u9ad8\u8bc4\u5206'} value={highRatedCount} />
               <StatTile label={'\u57ce\u5e02\u7f16\u53f7'} value={DEFAULT_CITY_ID} />

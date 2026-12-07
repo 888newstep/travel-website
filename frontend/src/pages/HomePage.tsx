@@ -52,8 +52,8 @@ export function HomePage() {
       <section className="scenic-shell edge-glow animate-slide-up px-6 py-7 sm:px-8 sm:py-8">
         <div className="scenic-orb scenic-orb-sky -left-16 top-8 h-40 w-40" />
         <div className="scenic-orb scenic-orb-emerald right-0 top-0 h-48 w-48" />
-        <div className="relative grid gap-6 xl:grid-cols-[1.08fr_0.92fr] xl:items-start">
-          <div>
+        <div className="relative">
+          <div className="max-w-3xl">
             <span className="section-kicker">智慧旅行</span>
             <div className="mt-3 flex flex-wrap gap-2">
               <span className="chip">旅游灵感</span>
@@ -74,38 +74,15 @@ export function HomePage() {
                 浏览路线
               </Link>
             </div>
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              {stats.map(([label, value, caption]) => (
-                <div key={String(label)} className="metric-card">
-                  <div className="text-xs uppercase tracking-[0.18em] text-slate-400">{label}</div>
-                  <div className="mt-3 text-3xl font-semibold text-slate-900">{value}</div>
-                  <p className="mt-2 text-sm text-slate-500">{caption}</p>
-                </div>
-              ))}
-            </div>
           </div>
-          <div className="scenic-shell-soft p-6">
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <div className="text-sm font-medium text-slate-500">快速入口</div>
-                <div className="mt-1 text-xl font-semibold text-slate-900">先看景点，再让 AI 帮你串路线</div>
+          <div className="mt-8 grid gap-3 sm:grid-cols-3">
+            {stats.map(([label, value, caption]) => (
+              <div key={String(label)} className="metric-card">
+                <div className="text-xs uppercase tracking-[0.18em] text-slate-400">{label}</div>
+                <div className="mt-3 text-3xl font-semibold text-slate-900">{value}</div>
+                <p className="mt-2 text-sm text-slate-500">{caption}</p>
               </div>
-              <span className="chip">高频功能</span>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Link to="/attractions" className="travel-step-card">
-                Attractions
-              </Link>
-              <Link to="/routes" className="travel-step-card">
-                路线规划
-              </Link>
-              <Link to="/notes" className="travel-step-card">
-                真实游记
-              </Link>
-              <Link to="/ai-chat" className="travel-step-card">
-                AI 助手
-              </Link>
-            </div>
+            ))}
           </div>
         </div>
       </section>
