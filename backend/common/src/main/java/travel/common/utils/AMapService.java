@@ -13,7 +13,9 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
@@ -109,6 +111,59 @@ public class AMapService {
             }
             return null;
         });
+    }
+
+    /**
+     * 获取未来天气预报（extensions=all，高德返回 4 天） - 带缓存。
+     *
+     * <p>与 {@link #getWeather(String)} 的区别：后者只返回实况，行程规划需要的是
+     * 逐日预报（白天气候、气温区间、风向风力），因此单独走一个缓存键（forecast: 前缀）。
+     *
+     * @param city 城市名或 adcode
+     * @return 预报列表，每项含 date/week/dayWeather/nightWeather/dayTemp/nightTemp/dayWind/dayPower；失败返回空列表
+     */
+    @SuppressWarnings("unchecked")
+    public List<Map<String, Object>> getWeatherForecast(String city) {
+        Object cached = cacheManager.getOrSetWeatherCache("forecast:" + city, () -> {
+            try {
+                String url = String.format("%s/weather/weatherInfo?city=%s&key=%s&extensions=all",
+                        apiUrl, java.net.URLEncoder.encode(city, java.nio.charset.StandardCharsets.UTF_8), apiKey);
+
+                Request request = new Request.Builder().url(url).get().build();
+
+                rateLimiter.acquire();
+                try (ExternalCallBulkhead.Permit ignored = bulkheadRegistry.get(ExternalCallBulkheadRegistry.AMAP).acquire();
+                     Response response = httpClient.newCall(request).execute()) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        String responseBody = BoundedHttpBodyReader.readUtf8(response.body(), maxResponseBytes);
+                        JsonNode jsonNode = objectMapper.readTree(responseBody);
+                        if ("1".equals(jsonNode.path("status").asText())) {
+                            List<Map<String, Object>> casts = new ArrayList<>();
+                            for (JsonNode forecast : jsonNode.path("forecasts")) {
+                                for (JsonNode cast : forecast.path("casts")) {
+                                    Map<String, Object> item = new HashMap<>();
+                                    item.put("date", cast.path("date").asText());
+                                    item.put("week", cast.path("week").asText());
+                                    item.put("dayWeather", cast.path("dayweather").asText());
+                                    item.put("nightWeather", cast.path("nightweather").asText());
+                                    item.put("dayTemp", cast.path("daytemp").asInt());
+                                    item.put("nightTemp", cast.path("nighttemp").asInt());
+                                    item.put("dayWind", cast.path("daywind").asText());
+                                    item.put("dayPower", cast.path("daypower").asText());
+                                    casts.add(item);
+                                }
+                            }
+                            log.info("从高德API获取天气预报成功: city={}, days={}", city, casts.size());
+                            return casts;
+                        }
+                    }
+                }
+            } catch (IOException | RuntimeException e) {
+                log.error("获取天气预报失败: {}", sanitizeExceptionMessage(e), e);
+            }
+            return List.of();
+        });
+        return cached instanceof List<?> list ? (List<Map<String, Object>>) list : List.of();
     }
 
     /**
