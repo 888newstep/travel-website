@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { CuisineBanner } from '../components/restaurant/CuisineBanner'
+import { cityApi, type City } from '../api/city.api'
 import { restaurantApi, type Restaurant } from '../api/restaurant.api'
 import { LoadingSpinner } from '../components/common/LoadingSpinner'
 import { DEFAULT_CITY_ID } from '../constants'
@@ -49,14 +50,22 @@ export function RestaurantPage() {
   const [loading, setLoading] = useState(true)
   const [restaurants, setRestaurants] = useState<Restaurant[]>([])
   const [keyword, setKeyword] = useState('')
+  const [cities, setCities] = useState<City[]>([])
+  const [cityId, setCityId] = useState(DEFAULT_CITY_ID)
 
-  async function fetchRestaurants(searchText?: string) {
+  const cityName = useMemo(
+    () => cities.find((item) => item.id === cityId)?.name || `城市 ${cityId}`,
+    [cities, cityId],
+  )
+
+  async function fetchRestaurants(searchText?: string, targetCityId?: number) {
     setLoading(true)
+    const activeCityId = targetCityId ?? cityId
     try {
       const normalized = (searchText ?? keyword).trim()
       const data = normalized
-        ? await restaurantApi.search(DEFAULT_CITY_ID, normalized)
-        : await restaurantApi.getByCity(DEFAULT_CITY_ID)
+        ? await restaurantApi.search(activeCityId, normalized)
+        : await restaurantApi.getByCity(activeCityId)
       setRestaurants(Array.isArray(data) ? data : [])
     } catch {
       setRestaurants([])
@@ -65,10 +74,18 @@ export function RestaurantPage() {
     }
   }
 
+  // 城市列表只取一次；失败不影响主流程，选择器降级为只有默认城市
   useEffect(() => {
-    fetchRestaurants('')
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    cityApi
+      .getCities()
+      .then((list) => setCities(Array.isArray(list) ? list : []))
+      .catch(() => setCities([]))
   }, [])
+
+  useEffect(() => {
+    fetchRestaurants('', cityId)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cityId])
 
   const topCuisineTypes = useMemo(() => getTopCuisineTypes(restaurants), [restaurants])
   const highRatedCount = useMemo(() => restaurants.filter((item) => Number(item.rating) >= 4.5).length, [restaurants])
@@ -109,7 +126,7 @@ export function RestaurantPage() {
                 }
               />
               <StatTile label={'\u9ad8\u8bc4\u5206'} value={highRatedCount} />
-              <StatTile label={'\u57ce\u5e02\u7f16\u53f7'} value={DEFAULT_CITY_ID} />
+              <StatTile label={'\u5f53\u524d\u57ce\u5e02'} value={cityName} />
             </div>
             {topCuisineTypes.length ? (
               <div className="mt-5 flex flex-wrap gap-2">
@@ -134,6 +151,24 @@ export function RestaurantPage() {
               }
             />
             <div className="flex flex-col gap-3 sm:flex-row">
+              <select
+                value={cityId}
+                onChange={(event) => {
+                  const nextId = Number(event.target.value)
+                  setCityId(nextId)
+                  setKeyword('')
+                }}
+                aria-label={'\u9009\u62e9\u57ce\u5e02'}
+                className="search-input sm:w-40"
+              >
+                {(cities.length ? cities : [{ id: DEFAULT_CITY_ID, name: `\u57ce\u5e02 ${DEFAULT_CITY_ID}` }]).map(
+                  (item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ),
+                )}
+              </select>
               <input
                 value={keyword}
                 onChange={(event) => setKeyword(event.target.value)}
@@ -151,8 +186,8 @@ export function RestaurantPage() {
             <div className="mt-4 text-sm text-slate-500">
               {'\u5f53\u524d\u663e\u793a\uff1a'}
               {keyword.trim() ? '\u5173\u952e\u8bcd\u5df2\u5e94\u7528' : '\u6d4f\u89c8\u5168\u90e8'}{' '}
-              {'\u00b7 \u57ce\u5e02\u7f16\u53f7 '}
-              {DEFAULT_CITY_ID}
+              {'\u00b7 \u57ce\u5e02 '}
+              {cityName}
             </div>
           </div>
         </div>
@@ -206,7 +241,7 @@ export function RestaurantPage() {
           <div className="mt-5 space-y-3 text-sm text-slate-600">
             <div className="metric-card surface-card-hover flex items-center justify-between">
               <span>{'\u5f53\u524d\u57ce\u5e02'}</span>
-              <span className="font-semibold text-slate-900">{DEFAULT_CITY_ID}</span>
+              <span className="font-semibold text-slate-900">{cityName}</span>
             </div>
             <div className="metric-card surface-card-hover flex items-center justify-between">
               <span>{'\u68c0\u7d22\u6a21\u5f0f'}</span>
