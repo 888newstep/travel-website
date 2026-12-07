@@ -101,9 +101,81 @@ export interface RouteTrafficResponse {
   message?: string
 }
 
+export interface RoutePlanLeg {
+  distanceKm: number
+  driveMinutes: number
+  source: 'ROAD_NETWORK' | 'HAVERSINE' | 'NO_COORDINATE' | string
+}
+
+export interface RoutePlanVisit {
+  order: number
+  attractionId: number
+  name: string
+  address?: string | null
+  openingHours?: string | null
+  arriveAt: string
+  leaveAt: string
+  stayMinutes: number
+  ticketPrice: number
+  rating?: number | null
+  fromPrevious?: RoutePlanLeg | null
+}
+
+export interface RoutePlanWeather {
+  date: string
+  week?: string | null
+  dayWeather?: string | null
+  nightWeather?: string | null
+  dayTemp?: number | null
+  nightTemp?: number | null
+  wind?: string | null
+}
+
+export interface RoutePlanBudget {
+  tickets: number
+  meals: number
+  transport: number
+  total: number
+}
+
+export interface RoutePlanDay {
+  dayNumber: number
+  weather?: RoutePlanWeather | null
+  distanceKm: number
+  travelMinutes: number
+  visitMinutes: number
+  budget: RoutePlanBudget
+  visits: RoutePlanVisit[]
+  warnings: string[]
+}
+
+export interface RoutePlanDetail {
+  routeId: number
+  title: string
+  cityName?: string | null
+  durationDays: number
+  difficulty?: string | null
+  startTime: string
+  distanceSource: 'ROAD_NETWORK' | 'HAVERSINE' | 'NONE' | string
+  budget: RoutePlanBudget
+  totals: {
+    distanceKm: number
+    travelMinutes: number
+    visitMinutes: number
+    attractions: number
+  }
+  weather: RoutePlanWeather[]
+  days: RoutePlanDay[]
+  notes: string[]
+}
+
 export const routeCrudApi = {
   getRoute(id: number) {
     return apiClient.get<Route>(`/routes/${id}`)
+  },
+
+  getRoutePlan(id: number) {
+    return apiClient.get<RoutePlanDetail>(`/routes/${id}/plan`)
   },
 
   getRouteTraffic(id: number) {

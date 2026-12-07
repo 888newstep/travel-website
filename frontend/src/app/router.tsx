@@ -31,6 +31,9 @@ const FileManagementPage = lazy(() =>
 const RouteSharePage = lazy(() =>
   import('../pages/RouteSharePage').then((module) => ({ default: module.RouteSharePage })),
 )
+const RouteDetailPage = lazy(() =>
+  import('../pages/RouteDetailPage').then((module) => ({ default: module.RouteDetailPage })),
+)
 const RouteOptimizationPage = lazy(() =>
   import('../pages/RouteOptimizationPage').then((module) => ({ default: module.RouteOptimizationPage })),
 )
@@ -52,6 +55,7 @@ export function AppRouter() {
           <Route path="/attractions" element={<AttractionsPage />} />
           <Route path="/routes" element={<RoutesPage />} />
           <Route path="/notes" element={<NotesPage />} />
+          <Route path="/routes/:id" element={<RouteDetailPage />} />
           <Route path="/ai-chat" element={<AIChatPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/restaurants" element={<RestaurantPage />} />

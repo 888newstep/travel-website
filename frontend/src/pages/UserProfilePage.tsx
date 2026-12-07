@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { collectionApi, type RouteCollectionVO } from '../api/collection.api'
 
@@ -275,8 +275,16 @@ export function UserProfilePage() {
           {myRoutes.length ? (
             <div className="space-y-4">
               {myRoutes.map((item) => (
-                <div key={item.id} className="metric-card">
-                  <div className="text-sm font-medium text-slate-900">{item.title}</div>
+                <Link
+                  key={item.id}
+                  to={`/routes/${item.id}`}
+                  className="metric-card block transition hover:-translate-y-0.5 hover:shadow-lg"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="text-sm font-medium text-slate-900">{item.title}</div>
+
+                    <span className="shrink-0 text-xs text-sky-600">查看行程安排 →</span>
+                  </div>
 
                   <div className="mt-2 text-sm leading-6 text-slate-500">{truncateText(item.description)}</div>
 
@@ -287,7 +295,7 @@ export function UserProfilePage() {
 
                     <span className="chip">点赞 {item.likeCount || 0}</span>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           ) : (

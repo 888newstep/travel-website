@@ -636,9 +636,16 @@ export function RoutesPage() {
                 <span className="chip">浏览 {item.viewCount || 0}</span>
                 <span className="chip">点赞 {item.likeCount || 0}</span>
               </div>
-              <button type="button" onClick={() => openLocalDetail(item)} className="btn-secondary mt-4 w-full">
-                查看详情
-              </button>
+              <div className="mt-4 flex gap-2">
+                <button type="button" onClick={() => openLocalDetail(item)} className="btn-secondary flex-1">
+                  查看详情
+                </button>
+                {item.id ? (
+                  <Link to={`/routes/${item.id}`} className="btn-primary flex-1 text-center">
+                    完整行程
+                  </Link>
+                ) : null}
+              </div>
             </article>
           ))}
         </section>
