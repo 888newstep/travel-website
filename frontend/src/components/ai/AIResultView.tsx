@@ -4,7 +4,7 @@ import { extractStructured, hasStructuredContent, normalizeItinerary } from '../
 import { ItineraryView } from './ItineraryView'
 
 /** 长文本里出现这些标记时按 Markdown 渲染（否则纯文本更干净）。 */
-const MARKDOWN_HINT = /[#*`|\-]\s|\n\n|^\s*\d+[.)]\s/
+const MARKDOWN_HINT = /[-#*`|]\s|\n\n|^\s*\d+[.)]\s/
 
 function MarkdownBlock({ text }: { text: string }) {
   return (
