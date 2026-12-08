@@ -4,7 +4,6 @@ import { SafeImage } from '../components/common/SafeImage'
 import { cityApi, type City } from '../api/city.api'
 import { restaurantApi, type Restaurant } from '../api/restaurant.api'
 import { LoadingSpinner } from '../components/common/LoadingSpinner'
-import { DEFAULT_CITY_ID } from '../constants'
 import { useUserCity, setUserCityManually } from '../hooks/useUserCity'
 import { CityLocateButton } from '../components/common/CityLocateButton'
 
@@ -89,6 +88,10 @@ export function RestaurantPage() {
   const [restaurants, setRestaurants] = useState<Restaurant[]>([])
   const [keyword, setKeyword] = useState('')
   const [cities, setCities] = useState<City[]>([])
+  // 城市列表/餐厅列表请求失败时不能静默降级成空：前者会让下拉只剩「城市 N」占位，
+  // 后者会让「没有餐厅」与「没请求到」看起来完全一样。
+  const [citiesError, setCitiesError] = useState('')
+  const [loadError, setLoadError] = useState('')
   const userCity = useUserCity()
   const [cityId, setCityId] = useState(userCity.cityId)
   // 定位/手动切换到别的城市时跟着走，避免页内 cityId 与全局状态脱节
@@ -96,13 +99,17 @@ export function RestaurantPage() {
     setCityId(userCity.cityId)
   }, [userCity.cityId])
 
-  const cityName = useMemo(
-    () => cities.find((item) => item.id === cityId)?.name || `城市 ${cityId}`,
-    [cities, cityId],
-  )
+  const cityName = useMemo(() => {
+    const fromList = cities.find((item) => item.id === cityId)?.name
+    if (fromList) return fromList
+    // 城市表没拉到（或还没返回）时用全局城市状态里的名字，别把「城市 10」直接扔给用户
+    if (userCity.cityId === cityId && userCity.name) return userCity.name
+    return `城市 ${cityId}`
+  }, [cities, cityId, userCity.cityId, userCity.name])
 
   async function fetchRestaurants(searchText?: string, targetCityId?: number) {
     setLoading(true)
+    setLoadError('')
     const activeCityId = targetCityId ?? cityId
     try {
       const normalized = (searchText ?? keyword).trim()
@@ -110,19 +117,28 @@ export function RestaurantPage() {
         ? await restaurantApi.search(activeCityId, normalized)
         : await restaurantApi.getByCity(activeCityId)
       setRestaurants(Array.isArray(data) ? data : [])
-    } catch {
+    } catch (error) {
       setRestaurants([])
+      setLoadError(error instanceof Error ? error.message : '餐厅列表加载失败')
     } finally {
       setLoading(false)
     }
   }
 
-  // 城市列表只取一次；失败不影响主流程，选择器降级为只有默认城市
+  // 城市列表：失败时留错误态并可重试，否则下拉会退化成只有「城市 N」一个选项
+  async function loadCities() {
+    setCitiesError('')
+    try {
+      const list = await cityApi.getCities()
+      setCities(Array.isArray(list) ? list : [])
+    } catch (error) {
+      setCities([])
+      setCitiesError(error instanceof Error ? error.message : '城市列表加载失败')
+    }
+  }
+
   useEffect(() => {
-    cityApi
-      .getCities()
-      .then((list) => setCities(Array.isArray(list) ? list : []))
-      .catch(() => setCities([]))
+    void loadCities()
   }, [])
 
   useEffect(() => {
@@ -262,7 +278,7 @@ export function RestaurantPage() {
                 aria-label={'\u9009\u62e9\u57ce\u5e02'}
                 className="search-input sm:w-40"
               >
-                {(cities.length ? cities : [{ id: DEFAULT_CITY_ID, name: `\u57ce\u5e02 ${DEFAULT_CITY_ID}` }]).map(
+                {(cities.length ? cities : [{ id: cityId, name: cityName }]).map(
                   (item) => (
                     <option key={item.id} value={item.id}>
                       {item.name}
@@ -287,10 +303,18 @@ export function RestaurantPage() {
             <div className="mt-4 text-sm text-slate-500">
               {'当前显示：'}
               {keyword.trim() ? '关键词已应用' : '浏览全部'}{' '}
-              {'· 城市 '}
+              {'· '}
               {cityName}
               {hasFilter ? ` · 已筛选 ${visibleRestaurants.length}/${restaurants.length} 家` : ''}
             </div>
+            {citiesError ? (
+              <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-700">
+                <span>{`城市列表没加载出来（${citiesError}），下拉暂时只能显示当前城市`}</span>
+                <button type="button" onClick={() => void loadCities()} className="underline underline-offset-2">
+                  {'重试'}
+                </button>
+              </div>
+            ) : null}
           </div>
         </div>
       </section>
@@ -443,7 +467,18 @@ export function RestaurantPage() {
       {loading ? <LoadingSpinner /> : null}
       {!loading && !visibleRestaurants.length ? (
         <div className="scenic-shell-soft edge-glow animate-fade-in p-10 text-center text-sm text-slate-500">
-          {restaurants.length ? '当前筛选条件下没有餐厅，试试清除筛选' : '暂无符合条件的餐厅'}
+          {loadError ? (
+            <div className="flex flex-col items-center gap-3">
+              <span className="text-rose-600">{`餐厅列表加载失败：${loadError}`}</span>
+              <button type="button" onClick={() => void fetchRestaurants()} className="btn-secondary">
+                {'重试'}
+              </button>
+            </div>
+          ) : restaurants.length ? (
+            '当前筛选条件下没有餐厅，试试清除筛选'
+          ) : (
+            `${cityName}暂时没有可展示的餐厅，换个城市试试`
+          )}
         </div>
       ) : null}
       {!loading && visibleRestaurants.length ? (
