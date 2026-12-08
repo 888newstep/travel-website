@@ -51,6 +51,8 @@ export function AttractionsPage() {
   const { keyword, setKeyword, normalizedKeyword } = useSyncedKeyword()
   const [debouncedKeyword, setDebouncedKeyword] = useState(normalizedKeyword)
   const [selectedItem, setSelectedItem] = useState<Attraction | null>(null)
+  // 从周边推荐跳转时记住来路，抽屉里提供返回入口，避免用户点进去就回不去
+  const [previousItem, setPreviousItem] = useState<Attraction | null>(null)
   const [reviewForm, setReviewForm] = useState({ rating: '5', content: '' })
   const hasToken = Boolean(getStoredToken())
 
@@ -146,6 +148,34 @@ export function AttractionsPage() {
   )
   function openDetail(item: Attraction) {
     setSelectedItem(item)
+    setPreviousItem(null)
+    setReviewForm({ rating: '5', content: '' })
+    reviewMutation.reset()
+  }
+
+  /**
+   * 从「周边推荐」跳到另一个景点。
+   *
+   * 周边接口只返回 id/name/address/distance，没有评分等完整字段，所以只凑出能打开抽屉的
+   * 最小对象，真正的详情仍由 detailQuery 按 id 拉取；同时记住来路，抽屉顶部给「返回」。
+   */
+  function openNearbyDetail(item: NearbyAttraction) {
+    if (!item.id) return
+    setPreviousItem(selectedItem)
+    setSelectedItem({
+      id: item.id,
+      name: item.name || '周边景点',
+      description: item.description,
+      address: item.address,
+    })
+    setReviewForm({ rating: '5', content: '' })
+    reviewMutation.reset()
+  }
+
+  function backToPrevious() {
+    if (!previousItem) return
+    setSelectedItem(previousItem)
+    setPreviousItem(null)
     setReviewForm({ rating: '5', content: '' })
     reviewMutation.reset()
   }
@@ -284,10 +314,21 @@ export function AttractionsPage() {
         loading={detailLoading}
         onClose={() => {
           setSelectedItem(null)
+          setPreviousItem(null)
           reviewMutation.reset()
         }}
       >
         <div className="space-y-6">
+          {previousItem ? (
+            <button
+              type="button"
+              onClick={backToPrevious}
+              className="inline-flex items-center gap-1 text-xs text-slate-500 transition-colors hover:text-slate-700"
+            >
+              {'← 返回 '}
+              {previousItem.name || '上一个景点'}
+            </button>
+          ) : null}
           {detailImages.length ? (
             <div className="grid gap-3 sm:grid-cols-2">
               {detailImages.slice(0, 4).map((image, index) => (
@@ -335,17 +376,38 @@ export function AttractionsPage() {
             <h3 className="text-base font-semibold text-slate-900">周边推荐</h3>
             {nearby.length ? (
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                {nearby.slice(0, 4).map((item, index) => (
-                  <div key={item.id || index} className="metric-card">
-                    <div className="font-medium text-slate-900">{item.name || `周边景点编号 ${index + 1}`}</div>
-                    <div className="mt-2 line-clamp-2 text-sm text-slate-500">
-                      {item.description || item.address || '暂无补充说明'}
-                    </div>
-                    {typeof item.distance === 'number' ? (
-                      <div className="mt-1 text-xs text-slate-400">距离约 {item.distance.toFixed(1)} 公里</div>
-                    ) : null}
-                  </div>
-                ))}
+                {nearby.slice(0, 4).map((item, index) => {
+                  const clickable = Boolean(item.id)
+                  return (
+                    <button
+                      key={item.id || index}
+                      type="button"
+                      disabled={!clickable}
+                      onClick={() => openNearbyDetail(item)}
+                      title={clickable ? '查看景点详情' : '缺少景点编号，无法打开'}
+                      className={`metric-card group text-left transition-shadow ${
+                        clickable
+                          ? 'cursor-pointer hover:shadow-md focus-visible:ring-2 focus-visible:ring-sky-400'
+                          : 'cursor-default opacity-70'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="font-medium text-slate-900">{item.name || `周边景点编号 ${index + 1}`}</div>
+                        {clickable ? (
+                          <span className="shrink-0 text-xs text-slate-300 transition-colors group-hover:text-sky-600">
+                            {'查看 →'}
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="mt-2 line-clamp-2 text-sm text-slate-500">
+                        {item.description || item.address || '暂无补充说明'}
+                      </div>
+                      {typeof item.distance === 'number' ? (
+                        <div className="mt-1 text-xs text-slate-400">距离约 {item.distance.toFixed(1)} 公里</div>
+                      ) : null}
+                    </button>
+                  )
+                })}
               </div>
             ) : (
               <div className="mt-3 rounded-2xl border border-dashed border-slate-200 px-4 py-4 text-sm text-slate-400">

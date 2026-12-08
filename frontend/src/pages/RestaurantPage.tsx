@@ -28,6 +28,41 @@ function getTopCuisineTypes(restaurants: Restaurant[]) {
     .map(([name]) => name)
 }
 
+/**
+ * 解析营业时间，支持三种真实数据格式：
+ *   "11:00-22:00"               单段
+ *   "11:00-14:00,17:00-21:00"   午休分段
+ *   "11:00-次日2:00"            跨夜
+ *
+ * 解析不出来（空值、只有"全天"之类）返回 null，由调用方决定保留而不是当成"已打烊"。
+ */
+function parseOpenRanges(raw?: string): Array<[number, number]> {
+  if (!raw) return []
+  const ranges: Array<[number, number]> = []
+  const pattern = /(\d{1,2}):(\d{2})\s*[-–~至]\s*(次日)?\s*(\d{1,2}):(\d{2})/g
+  let match: RegExpExecArray | null
+  while ((match = pattern.exec(raw)) !== null) {
+    const start = Number(match[1]) * 60 + Number(match[2])
+    let end = Number(match[4]) * 60 + Number(match[5])
+    if (match[3]) end += 24 * 60
+    ranges.push([start, end])
+  }
+  return ranges
+}
+
+function isOpenNow(raw?: string, now: Date = new Date()): boolean | null {
+  const ranges = parseOpenRanges(raw)
+  if (!ranges.length) return null
+  const minutes = now.getHours() * 60 + now.getMinutes()
+  return ranges.some(([start, end]) => {
+    if (end > 24 * 60) {
+      // 跨夜：当晚 start 之后，或凌晨到 end-24h 之前
+      return minutes >= start || minutes <= end - 24 * 60
+    }
+    return minutes >= start && minutes <= end
+  })
+}
+
 function SectionHeader({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
   return (
     <div className="mb-4 flex items-start justify-between gap-3">
@@ -96,8 +131,51 @@ export function RestaurantPage() {
   }, [cityId])
 
   const topCuisineTypes = useMemo(() => getTopCuisineTypes(restaurants), [restaurants])
-  const highRatedCount = useMemo(() => restaurants.filter((item) => Number(item.rating) >= 4.5).length, [restaurants])
-  const highRatedRatio = restaurants.length ? `${Math.round((highRatedCount / restaurants.length) * 100)}%` : '0%'
+
+  // 快捷筛选：把「先看口味 / 再看评分 / 确认营业」三步落成真正能过滤的条件
+  const [activeCuisine, setActiveCuisine] = useState<string | null>(null)
+  const [topRatedOnly, setTopRatedOnly] = useState(false)
+  const [onlyOpen, setOnlyOpen] = useState(false)
+
+  // 为什么不是「评分 >= 某个固定值」：这批种子数据评分集中在 4.5-4.9，固定阈值（4.5/4.6）
+  // 一条都筛不掉，用户点了会以为按钮坏了。改成「只看评分前 50%」——任何城市都真的筛掉一半，
+  // 语义也立得住（先看口碑最好的那批）。
+  const visibleRestaurants = useMemo(() => {
+    const list = restaurants.filter((item) => {
+      if (activeCuisine && item.cuisineType !== activeCuisine) return false
+      // 营业时间解析不出来时保留，不把「不知道」当成「已打烊」
+      if (onlyOpen && isOpenNow(item.openingHours) === false) return false
+      return true
+    })
+    if (!topRatedOnly) return list
+    const sorted = [...list].sort((a, b) => Number(b.rating || 0) - Number(a.rating || 0))
+    return sorted.slice(0, Math.max(1, Math.ceil(sorted.length / 2)))
+  }, [restaurants, activeCuisine, topRatedOnly, onlyOpen])
+
+  const hasFilter = Boolean(activeCuisine) || topRatedOnly || onlyOpen
+  const filterSummary = [
+    activeCuisine ? `口味 · ${activeCuisine}` : '',
+    topRatedOnly ? '评分前 50%' : '',
+    onlyOpen ? '此刻营业' : '',
+  ].filter(Boolean)
+
+  function clearFilters() {
+    setActiveCuisine(null)
+    setTopRatedOnly(false)
+    setOnlyOpen(false)
+  }
+
+  function toggleCuisine(value: string) {
+    setActiveCuisine((current) => (current === value ? null : value))
+  }
+
+  const highRatedCount = useMemo(
+    () => visibleRestaurants.filter((item) => Number(item.rating) >= 4.5).length,
+    [visibleRestaurants],
+  )
+  const highRatedRatio = visibleRestaurants.length
+    ? `${Math.round((highRatedCount / visibleRestaurants.length) * 100)}%`
+    : '0%'
 
   return (
     <div className="app-container pb-16 pt-4 md:pt-6">
@@ -122,7 +200,7 @@ export function RestaurantPage() {
               }
             </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <StatTile label={'\u9910\u5385\u6570'} value={restaurants.length} />
+              <StatTile label={'餐厅数'} value={visibleRestaurants.length} />
               <StatTile
                 label={'\u641c\u7d22\u72b6\u6001'}
                 value={
@@ -139,10 +217,17 @@ export function RestaurantPage() {
             {topCuisineTypes.length ? (
               <div className="mt-5 flex flex-wrap gap-2">
                 {topCuisineTypes.map((item) => (
-                  <span key={item} className="chip">
-                    {'\u70ed\u95e8 \u00b7 '}
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => toggleCuisine(item)}
+                    className={`chip transition-colors ${
+                      activeCuisine === item ? 'bg-sky-100 text-sky-700' : 'hover:bg-slate-100'
+                    }`}
+                  >
+                    {'热门 · '}
                     {item}
-                  </span>
+                  </button>
                 ))}
               </div>
             ) : null}
@@ -200,10 +285,11 @@ export function RestaurantPage() {
               </button>
             </div>
             <div className="mt-4 text-sm text-slate-500">
-              {'\u5f53\u524d\u663e\u793a\uff1a'}
-              {keyword.trim() ? '\u5173\u952e\u8bcd\u5df2\u5e94\u7528' : '\u6d4f\u89c8\u5168\u90e8'}{' '}
-              {'\u00b7 \u57ce\u5e02 '}
+              {'当前显示：'}
+              {keyword.trim() ? '关键词已应用' : '浏览全部'}{' '}
+              {'· 城市 '}
               {cityName}
+              {hasFilter ? ` · 已筛选 ${visibleRestaurants.length}/${restaurants.length} 家` : ''}
             </div>
           </div>
         </div>
@@ -212,37 +298,107 @@ export function RestaurantPage() {
       <section className="mt-8">
         <div className="scenic-shell-soft edge-glow animate-fade-in p-6">
           <SectionHeader
-            title={'\u9009\u62e9\u5efa\u8bae'}
-            description={
-              '\u7ed3\u5408\u65c5\u6e38\u573a\u666f\uff0c\u4f18\u5148\u5173\u6ce8\u8bc4\u5206\u3001\u8425\u4e1a\u65f6\u95f4\u4e0e\u53e3\u5473\u5339\u914d\u5ea6'
+            title={'快捷筛选'}
+            description={'把「先看口味、再看评分、确认营业」三步变成一键动作，再点一次即取消'}
+            action={
+              hasFilter ? (
+                <button type="button" className="btn-secondary px-3 py-1.5 text-xs" onClick={clearFilters}>
+                  {'清除筛选'}
+                </button>
+              ) : null
             }
           />
           <div className="mt-5 grid gap-4 md:grid-cols-3">
-            <div className="travel-step-card">
-              <div className="text-base font-semibold text-slate-900">{'\u5148\u770b\u53e3\u5473'}</div>
-              <p className="mt-2 leading-6 text-slate-500">
-                {
-                  '\u901a\u8fc7\u70ed\u95e8\u83dc\u7cfb\u5feb\u901f\u7b5b\u9009\uff0c\u66f4\u5bb9\u6613\u627e\u5230\u7b26\u5408\u5f53\u524d\u65c5\u7a0b\u504f\u597d\u7684\u9910\u5385\u3002'
+            {/* 原来这三张是纯说明卡，点了没反应，等于占着首屏却不提供能力；现在每张都对应一个真实过滤条件 */}
+            <button
+              type="button"
+              onClick={() => {
+                if (activeCuisine) {
+                  setActiveCuisine(null)
+                } else if (topCuisineTypes[0]) {
+                  setActiveCuisine(topCuisineTypes[0])
                 }
-              </p>
-            </div>
-            <div className="travel-step-card">
-              <div className="text-base font-semibold text-slate-900">{'\u518d\u770b\u8bc4\u5206'}</div>
+              }}
+              disabled={!topCuisineTypes.length}
+              className={`travel-step-card text-left transition-all hover:-translate-y-0.5 hover:shadow-md disabled:cursor-default disabled:hover:translate-y-0 disabled:hover:shadow-none ${
+                activeCuisine ? 'bg-sky-50/70 ring-2 ring-sky-400' : ''
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-base font-semibold text-slate-900">{'先看口味'}</div>
+                <span className="text-xs text-sky-600">
+                  {activeCuisine ? `已选 · ${activeCuisine}` : topCuisineTypes[0] ? '点击应用' : '暂无可选'}
+                </span>
+              </div>
               <p className="mt-2 leading-6 text-slate-500">
-                {
-                  '\u4f18\u5148\u67e5\u770b\u9ad8\u8bc4\u5206\u5546\u5bb6\uff0c\u51cf\u5c11\u4e34\u65f6\u8e29\u5751\uff0c\u63d0\u9ad8\u7528\u9910\u4f53\u9a8c\u7a33\u5b9a\u6027\u3002'
-                }
+                {'按当前城市最热门的菜系过滤，同菜系之外的店会被隐藏。'}
               </p>
-            </div>
-            <div className="travel-step-card">
-              <div className="text-base font-semibold text-slate-900">{'\u786e\u8ba4\u8425\u4e1a'}</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTopRatedOnly((current) => !current)}
+              className={`travel-step-card text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${
+                topRatedOnly ? 'bg-sky-50/70 ring-2 ring-sky-400' : ''
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-base font-semibold text-slate-900">{'再看评分'}</div>
+                <span className="text-xs text-sky-600">
+                  {topRatedOnly ? '已只看前 50%' : '只看前 50%'}
+                </span>
+              </div>
               <p className="mt-2 leading-6 text-slate-500">
-                {
-                  '\u7ed3\u5408\u8425\u4e1a\u65f6\u95f4\u4e0e\u8054\u7cfb\u65b9\u5f0f\uff0c\u907f\u514d\u5230\u5e97\u540e\u4e34\u65f6\u6251\u7a7a\u6216\u6392\u961f\u8fc7\u4e45\u3002'
-                }
+                {'按评分从高到低排序，只保留当前结果里评分靠前的一半。'}
               </p>
-            </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setOnlyOpen((current) => !current)}
+              className={`travel-step-card text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${
+                onlyOpen ? 'bg-sky-50/70 ring-2 ring-sky-400' : ''
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-base font-semibold text-slate-900">{'确认营业'}</div>
+                <span className="text-xs text-sky-600">{onlyOpen ? '此刻营业' : '点击只看营业中'}</span>
+              </div>
+              <p className="mt-2 leading-6 text-slate-500">
+                {'按各家营业时间（含午休、跨夜）判断此刻是否开门，解析不出的店会保留。'}
+              </p>
+            </button>
           </div>
+          {topCuisineTypes.length ? (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="text-xs text-slate-400">{'热门菜系：'}</span>
+              {topCuisineTypes.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => toggleCuisine(item)}
+                  className={`chip transition-colors ${
+                    activeCuisine === item ? 'bg-sky-100 text-sky-700' : 'hover:bg-slate-100'
+                  }`}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          {hasFilter ? (
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+              <span>{'已筛选：'}</span>
+              {filterSummary.map((label) => (
+                <span key={label} className="chip bg-sky-50 text-sky-700">
+                  {label}
+                </span>
+              ))}
+              <span>
+                {'共 '}
+                {visibleRestaurants.length}
+                {' 家'}
+              </span>
+            </div>
+          ) : null}
         </div>
       </section>
 
@@ -275,24 +431,24 @@ export function RestaurantPage() {
 
       <div className="mb-6 mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="section-heading text-[1.75rem]">{'\u9910\u5385\u5217\u8868'}</h2>
+          <h2 className="section-heading text-[1.75rem]">{'餐厅列表'}</h2>
           <p className="section-subtitle mt-2">
-            {
-              '\u652f\u6301\u67e5\u770b\u8bc4\u5206\u3001\u83dc\u7cfb\u3001\u4eba\u5747\u6d88\u8d39\u4e0e\u8425\u4e1a\u65f6\u95f4\u4fe1\u606f\u3002'
-            }
+            {hasFilter
+              ? `已应用 ${filterSummary.join(' / ')}，共 ${visibleRestaurants.length} 家`
+              : '支持查看评分、菜系、人均消费与营业时间信息。'}
           </p>
         </div>
       </div>
 
       {loading ? <LoadingSpinner /> : null}
-      {!loading && !restaurants.length ? (
+      {!loading && !visibleRestaurants.length ? (
         <div className="scenic-shell-soft edge-glow animate-fade-in p-10 text-center text-sm text-slate-500">
-          {'\u6682\u65e0\u7b26\u5408\u6761\u4ef6\u7684\u9910\u5385'}
+          {restaurants.length ? '当前筛选条件下没有餐厅，试试清除筛选' : '暂无符合条件的餐厅'}
         </div>
       ) : null}
-      {!loading && restaurants.length ? (
+      {!loading && visibleRestaurants.length ? (
         <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {restaurants.map((item, index) => (
+          {visibleRestaurants.map((item, index) => (
             <article
               key={item.id}
               className="scenic-shell-soft surface-card-hover animate-scale-in overflow-hidden"
