@@ -77,3 +77,7 @@ __pycache__/
 *.bak_*
 *.bak
 deploy/scripts/pagecheck/*.png
+
+# 路网导入用的临时编译参数（依赖路径因机器而异）
+backend/route-service/cp.txt
+backend/route-service/*.args
