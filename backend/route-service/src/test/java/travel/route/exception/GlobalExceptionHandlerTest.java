@@ -6,6 +6,7 @@ import travel.common.exception.BusinessException;
 import travel.common.utils.Result;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -56,5 +57,16 @@ public class GlobalExceptionHandlerTest {
                 handler.handleBusinessException(new BusinessException(1015, "验证码通道未启用")).getStatusCode());
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE,
                 handler.handleBusinessException(new BusinessException(5006, "系统依赖错误")).getStatusCode());
+    }
+    @Test
+    void shouldReturnReadableMessageWhenUploadTooLarge() {
+        ResponseEntity<? extends Result<?>> response =
+                handler.handleMaxUploadSizeExceeded(new MaxUploadSizeExceededException(10 * 1024 * 1024));
+        Result<?> result = response.getBody();
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertNotNull(result);
+        assertEquals(400, result.getCode());
+        assertTrue(result.getMessage().contains("10MB"));
     }
 }

@@ -9,6 +9,13 @@ mq:
 spring:
   lifecycle:
     timeout-per-shutdown-phase: 30s
+  # 图片上传：Spring 默认单文件 1MB / 单请求 10MB，手机拍的照片基本都会超
+  # （表现为 MaxUploadSizeExceededException → 500）。这里放宽到与
+  # AIImageController 的 10MB 业务上限一致，另留 2MB 给 multipart 边界开销。
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
   profiles:
     active: dev
   datasource:

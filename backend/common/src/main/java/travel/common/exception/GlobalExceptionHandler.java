@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -132,6 +133,20 @@ public class GlobalExceptionHandler {
         log.warn("[请求参数异常] message={}, traceId={}, request={}",
                 e.getMessage(), traceId, getRequestInfo());
         String message = "请求参数格式错误";
+        Map<String, Object> errorData = buildErrorData(400, message, traceId);
+        return ResponseEntity.badRequest().body(Result.error(400, message, errorData));
+    }
+
+    /**
+     * 上传体积超限：Spring 在 DispatcherServlet 解析 multipart 阶段就抛异常，
+     * 到不了 Controller，所以只能在这里兜。默认会落到通用 500「系统异常」，
+     * 用户既看不懂也不知道是文件太大，这里改成 400 + 明确提示。
+     */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Result<Map<String, Object>>> handleMaxUploadSizeExceeded(MaxUploadSizeExceededException e) {
+        String traceId = generateTraceId();
+        log.warn("[上传超限] message={}, traceId={}, request={}", e.getMessage(), traceId, getRequestInfo());
+        String message = "上传文件过大：单个文件请控制在 10MB 以内";
         Map<String, Object> errorData = buildErrorData(400, message, traceId);
         return ResponseEntity.badRequest().body(Result.error(400, message, errorData));
     }
