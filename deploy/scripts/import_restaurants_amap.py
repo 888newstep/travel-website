@@ -54,15 +54,16 @@ CUISINE_RULES = [
     ('北京菜', ('北京菜', '京菜', '烤鸭')),
     ('鲁菜', ('鲁菜', '山东')),
     ('东北菜', ('东北菜', '东北')),
-    ('西北菜', ('西北菜', '陕西', '西安', '新疆', '兰州', '清真')),
+    ('清真菜', ('清真', '回民')),
+    ('西北菜', ('西北菜', '陕西', '西安', '新疆', '兰州')),
     ('云南菜', ('云南', '滇菜')),
     ('湖北菜', ('湖北', '武汉菜', '楚菜')),
     ('福建菜', ('福建', '闽菜', '厦门菜')),
     ('日本料理', ('日本料理', '日式', '寿司', '居酒屋', '拉面')),
-    ('韩国料理', ('韩国料理', '韩式', '烤肉')),
+    ('韩国料理', ('韩国料理', '韩式', '部队锅', '石锅拌饭')),
     ('西餐', ('西餐', '法式', '意式', '牛排', '披萨', '美式', '西式')),
     ('东南亚菜', ('泰式', '越南', '东南亚', '泰餐')),
-    ('烧烤', ('烧烤', '烤串')),
+    ('烧烤', ('烧烤', '烤串', '烤肉', '炙子烤肉', '串吧')),
     ('海鲜', ('海鲜', '龙虾', '蟹')),
     ('素菜', ('素菜', '素食', '斋菜')),
     ('面食', ('面馆', '拉面', '米粉', '面食', '粉面')),
@@ -71,12 +72,49 @@ CUISINE_RULES = [
 ]
 
 
-def normalize_cuisine(type_path: list[str], tags: str) -> str:
-    """把高德 type 归一成可读菜系，认不出再用标签兜一层。"""
-    haystack = ';'.join(type_path) + ';' + (tags or '')
-    for cuisine, keywords in CUISINE_RULES:
-        if any(keyword in haystack for keyword in keywords):
+# 连锁品牌直接定菜系：高德给它们的 type 往往只是「快餐厅」，标签里又混着招牌菜、
+# 促销词，靠关键词会判出「必胜客 → 韩国料理」这种结果。品牌是最确定的信号，先判。
+BRAND_RULES = [
+    ('西餐', ('必胜客', '达美乐', '棒约翰', '汉堡王', '麦当劳', '肯德基', '萨莉亚', '德克士',
+              'the cheesecake', '牛排', '披萨', 'pizza')),
+    ('咖啡甜品', ('星巴克', '瑞幸', '库迪', 'manner', 'costa', '喜茶', '奈雪', '蜜雪', '茶百道',
+                  '古茗', '甜品', '蛋糕')),
+    ('火锅', ('海底捞', '呷哺', '小龙坎', '巴奴', '捞王', '谭鸭血', '楠火锅', '凑凑')),
+    ('日本料理', ('吉野家', '味千', '元气寿司', '萨莉亚', '争鲜', '寿司')),
+    ('小吃', ('沙县', '杨国福', '张亮麻辣烫', '兰州拉面', '老乡鸡', '老娘舅')),
+    ('韩国料理', ('汉拿山', '权金城', '姜虎东')),
+]
+
+# 高德的通用类目：只说明"是餐饮"，说明不了菜系，判定时要跳过
+GENERIC_TYPE_WORDS = (
+    '餐饮服务', '中餐厅', '快餐厅', '外国餐厅', '休闲餐饮', '餐饮相关',
+    '地方风味餐厅', '特色/地方风味餐厅', '其他', '综合酒楼',
+)
+
+
+def normalize_cuisine(name: str, type_path: list[str], tags: str) -> str:
+    """把高德 type 归一成可读菜系。
+
+    分三层，越具体越优先：
+    1. type 里的**具体**菜系段（如「火锅店」「日本料理」）
+    2. 标签/招牌菜（如必胜客 type 只是「快餐厅」，要靠标签里的「披萨」认出西餐）
+    3. 只有通用 type 时退到通用映射（快餐厅 → 小吃）
+
+    只看 type 会在「百味斋素菜馆」上判出北京菜（招牌菜里有北京菜标签），
+    只看标签又会把必胜客、达美乐判成小吃，所以两层都要，且要按具体度排。
+    """
+    name_haystack = (name or '').lower()
+    for cuisine, keywords in BRAND_RULES:
+        if any(keyword.lower() in name_haystack for keyword in keywords):
             return cuisine
+
+    specific = [part for part in type_path if part and part not in GENERIC_TYPE_WORDS]
+    # 店名最具体（「好记·金陵宴·新淮扬」「一记面馆」「兰特伯爵西餐厅」），先看店名；
+    # 再看高德的具体 type 段，最后才是标签和通用类目。
+    for haystack in (name_haystack, ';'.join(specific), tags or '', ';'.join(type_path)):
+        for cuisine, keywords in CUISINE_RULES:
+            if any(keyword in haystack for keyword in keywords):
+                return cuisine
     return '其他美食'
 
 TIME_RANGE_RE = re.compile(r'\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}')
@@ -161,7 +199,8 @@ def to_record(poi, city: str, city_id: int):
 
     type_path = [(part or '').strip() for part in (poi.get('type') or '').split(';') if part]
     raw_tag = (poi.get('tag') or '').strip()
-    cuisine = normalize_cuisine(type_path, raw_tag)
+    name = (poi.get('name') or '').strip()[:100]
+    cuisine = normalize_cuisine(name, type_path, raw_tag)
 
     location = (poi.get('location') or '').split(',')
     if len(location) != 2:
@@ -186,7 +225,6 @@ def to_record(poi, city: str, city_id: int):
     tag_parts = [part.strip() for part in raw_tag.replace('，', ',').split(',') if part.strip()]
     tag = '·'.join(tag_parts[:3])[:60]
     description = f'高德收录门店，位于{adname or city}，分类为{cuisine}。'
-    name = (poi.get('name') or '').strip()[:100]
     if not name:
         return None
 
