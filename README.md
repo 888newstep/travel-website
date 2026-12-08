@@ -40,6 +40,7 @@
 | 跨城接驳 | 南京→北京：自驾 996 km / 10 h57m，公共交通 12 h52m / ¥150，均由高德实时计算 |
 | 真实路网 | 南京路线的段间距离来源为 `ROAD_NETWORK`（明孝陵→中山陵 3.52 km）；同一条 plan 接口二次响应 69 ms |
 | JDK 21 升级 | 编译目标 17 → 21（`--release 21`），全量 386 用例 0 失败；部署后 5 个服务接口全 200、路网仍出数，日志无 `--add-opens` 警告 |
+| 图像识别 | 上传 `rest-13.png` 走 `POST /ai/image-analysis/upload`：响应头 `multipart/form-data; boundary=...`、HTTP 200，识别出「炊烟时代（步行街店）/ 长沙 · 湘菜」；伪装成 image/png 的文本文件返回 4006 |
 
 完整数据和日志索引见 [验收证据索引](backend/docs/showcase/EVIDENCE_INDEX.md)。
 ### 用户定位（就近城市）
@@ -212,12 +213,14 @@ Compose **不包含 Nacos，也不启动本地 RabbitMQ**。
 - 高德地点搜索、天气、周边设施、路线与路况：需要真实 `AMAP_API_KEY`。
 - 云 RabbitMQ：需要 broker 地址和凭据，并显式开启可靠通知开关。
 - 通义千问文本能力：需要 `QWEN_API_KEY`。
-- 百度 URL 图像识别：需要 `BAIDU_*` 和远程图片域名白名单。
+- 图像识别（主路径）：本地图片上传 `POST /ai/image-analysis/upload`，走已有 OpenAI 兼容多模态端点（`AI_API_URL`/`AI_API_KEY`），需要登录；单文件 ≤10MB，按文件头校验 JPEG/PNG/GIF/BMP/WEBP。
+- 百度 URL 图像识别：仅作兜底，需要 `BAIDU_*` 和远程图片域名白名单。
 
 ### 不可用、遗留或不在范围
 
 - 高级攻略、预算、安全评分和无数据源个性化推荐不作为完成能力。
-- 上传图片综合分析、相似景点和多模态推荐/搜索仍有遗留占位实现，已从演示主线排除。
+- 相似景点与多模态推荐/搜索仍是占位实现，已从演示主线排除。
+- URL 方式识图（`POST /ai/image-analysis`）保留但需要图片域名白名单，演示走上传入口。
 - 不建设 Milvus/RAG、短信计费、订单支付、酒店门票库存和历史客流预测。
 
 逐项状态、降级行为和展示红线见 [项目能力边界](backend/docs/showcase/CAPABILITY_BOUNDARIES.md)。
