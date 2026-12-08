@@ -65,87 +65,41 @@ function FeedbackPanel({
 export function AIChatPage() {
   const {
     tabs,
-
     activeTab,
-
     setActiveTab,
-
     input,
-
     setInput,
-
     loading,
-
     messages,
-
     recommendForm,
-
     setRecommendForm,
-
     recommendLoading,
-
     recommendError,
-
     recommendResults,
-
     itineraryForm,
-
     setItineraryForm,
-
     itineraryLoading,
-
     itineraryError,
-
     itineraryResult,
-
     imageForm,
-
     setImageForm,
-
     imageTypeOptions,
-
     imageLoading,
-
     imageResult,
-
     imageError,
-
-    assistantInput,
-
-    setAssistantInput,
-
-    assistantLoading,
-
-    assistantMessages,
-
+    selectImageFile,
     planForm,
-
     setPlanForm,
-
     planLoading,
-
     planResult,
-
     planError,
-
     chatBoxRef,
-
-    assistantBoxRef,
-
     totalMessages,
-
     activeLabel,
-
     sendMessage,
-
     getRecommendation,
-
     generateItinerary,
-
     analyzeImage,
-
-    sendAssistantQuery,
-
     planRoute,
   } = useAIChatPage()
 
@@ -198,52 +152,37 @@ export function AIChatPage() {
               </div>
             </div>
 
-            <div className="scenic-shell-soft edge-glow animate-scale-in p-6">
-              <div className="text-sm font-medium text-slate-500">推荐使用方式</div>
 
-              <div className="mt-2 space-y-3 text-sm text-slate-600">
-                <div className="travel-step-card">先用“智能推荐”快速筛一轮目的地和旅行偏好。</div>
-
-                <div className="travel-step-card">再用“行程生成”或“路线规划”细化每日安排。</div>
-
-                <div className="travel-step-card">需要识图时仅使用已配置白名单和百度 AI 凭据的真实图像入口。</div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
 
-      <section className="scenic-shell-soft edge-glow mb-6 mt-8 animate-fade-in p-4 sm:p-5">
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="section-heading text-[1.75rem]">功能导航</h2>
-
-            <p className="section-subtitle mt-2">按旅行场景切换 AI 能力，减少重复操作与表单跳转。</p>
-          </div>
-
-          <span className="chip">当前：{activeLabel}</span>
-        </div>
-
-        <div className="scrollbar-hide flex gap-1 overflow-x-auto rounded-full border border-sky-200/70 bg-sky-50/90 p-2">
+      {/* 能力切换条：原来这里是一整块「功能导航」卡片（大标题 + 说明 + 当前模式），
+          和顶部主导航形成第二条导航、抢层级；现在压缩成一行 segmented 切换。 */}
+      <div className="mb-6 mt-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="scrollbar-hide flex gap-1 overflow-x-auto rounded-full border border-sky-200/70 bg-sky-50/90 p-1.5">
           {tabs.map((tab) => (
             <button
               key={tab.key}
-
               type="button"
-
               onClick={() => setActiveTab(tab.key)}
-
               className={`tab-pill ${activeTab === tab.key ? 'tab-pill-active' : 'tab-pill-idle'}`}
             >
               {tab.label}
             </button>
           ))}
         </div>
-      </section>
+        <span className="shrink-0 text-xs text-slate-400">
+          当前：{activeLabel} · 共 {totalMessages} 条会话
+        </span>
+      </div>
 
       {activeTab === 'chat' ? (
         <section className="scenic-shell-soft edge-glow animate-fade-in p-6">
-          <SectionHint title="AI 对话" description="适合提问目的地攻略、交通方式、天气准备和景点选择。" />
+          <SectionHint
+            title="对话"
+            description="提问目的地攻略、交通方式、天气准备和景点选择；可以直接连续追问，上下文会延续。"
+          />
 
           <div
             ref={chatBoxRef}
@@ -400,24 +339,44 @@ export function AIChatPage() {
 
       {activeTab === 'image' ? (
         <section className="scenic-shell-soft edge-glow animate-fade-in p-6">
-          <SectionHint title="图像识别" description="识别景点、美食或图片中的文字内容，适合旅行中快速辅助判断。" />
+          <SectionHint
+            title="识图"
+            description="上传一张景点、菜品或带文字的图片，由多模态模型读取画面内容并给出识别结果。"
+          />
 
           <div className="grid gap-4 md:grid-cols-[1fr_220px]">
-            <input
-              value={imageForm.url}
-
-              onChange={(event) => setImageForm((current) => ({ ...current, url: event.target.value }))}
-
-              placeholder="输入图片地址"
-
-              className="search-input"
-            />
+            <label
+              className="flex cursor-pointer items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 px-4 py-6 text-sm text-slate-500 transition-colors hover:border-sky-300 hover:bg-sky-50/40"
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault()
+                const dropped = event.dataTransfer.files?.[0]
+                if (dropped && dropped.type.startsWith('image/')) {
+                  selectImageFile(dropped)
+                }
+              }}
+            >
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(event) => selectImageFile(event.target.files?.[0] ?? null)}
+              />
+              {imageForm.file ? (
+                <span className="text-slate-600">
+                  已选择：{imageForm.file.name}
+                  <span className="ml-2 text-xs text-slate-400">
+                    （{(imageForm.file.size / 1024 / 1024).toFixed(2)} MB，点击可重选）
+                  </span>
+                </span>
+              ) : (
+                <span>点击选择或把图片拖到这里（jpg / png / webp，≤ 10 MB）</span>
+              )}
+            </label>
 
             <select
               value={imageForm.type}
-
               onChange={(event) => setImageForm((current) => ({ ...current, type: event.target.value }))}
-
               className="search-input"
             >
               {imageTypeOptions.map((item) => (
@@ -428,8 +387,18 @@ export function AIChatPage() {
             </select>
           </div>
 
-          <button onClick={analyzeImage} className="btn-primary mt-4">
-            开始识别
+          {imageForm.previewUrl ? (
+            <div className="mt-4">
+              <img
+                src={imageForm.previewUrl}
+                alt="待识别图片预览"
+                className="max-h-72 w-auto rounded-2xl border border-slate-200 object-contain"
+              />
+            </div>
+          ) : null}
+
+          <button onClick={analyzeImage} disabled={!imageForm.file || imageLoading} className="btn-primary mt-4">
+            {imageLoading ? '识别中...' : '开始识别'}
           </button>
 
           <FeedbackPanel error={imageError} loading={imageLoading}>
@@ -442,50 +411,7 @@ export function AIChatPage() {
         </section>
       ) : null}
 
-      {activeTab === 'assistant' ? (
-        <section className="scenic-shell-soft edge-glow animate-fade-in p-6">
-          <SectionHint title="旅行顾问" description="更适合连续追问和补充上下文，像和真人顾问一样逐步完善行程。" />
-
-          <div
-            ref={assistantBoxRef}
-            className="h-96 space-y-3 overflow-y-auto rounded-2xl border border-slate-100 bg-white/75 p-4"
-          >
-            {!assistantMessages.length ? (
-              <div className="rounded-2xl border border-dashed border-sky-200 bg-white/80 px-4 py-4 text-sm text-slate-500">
-                试试输入：我预算 4000，两个人周末去上海，想兼顾美食和拍照。
-              </div>
-            ) : null}
-
-            {assistantMessages.map((message, index) => (
-              <MessageBubble key={index} role={message.role} content={message.content} />
-            ))}
-
-            {assistantLoading ? (
-              <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-500">
-                <LoadingDots />
-              </div>
-            ) : null}
-          </div>
-
-          <div className="mt-4 flex gap-3">
-            <input
-              value={assistantInput}
-
-              onChange={(event) => setAssistantInput(event.target.value)}
-
-              onKeyDown={(event) => event.key === 'Enter' && sendAssistantQuery()}
-
-              placeholder="继续补充你的需求，例如：希望住地铁旁，步行强度不要太高"
-
-              className="search-input flex-1"
-            />
-
-            <button onClick={sendAssistantQuery} className="btn-primary">
-              发送
-            </button>
-          </div>
-        </section>
-      ) : null}
+      
 
       {activeTab === 'plan' ? (
         <section className="scenic-shell-soft edge-glow animate-fade-in p-6">

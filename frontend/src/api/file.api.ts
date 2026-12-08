@@ -40,9 +40,8 @@ export interface FileVersionCompare {
 
 export const fileApi = {
   uploadFile(formData: FormData) {
-    return apiClient.post<ResourceFile>('/resource-file/upload', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    })
+    // 同上：交给浏览器自动生成带 boundary 的 multipart Content-Type
+    return apiClient.post<ResourceFile>('/resource-file/upload', formData)
   },
 
   deleteFile(id: number) {

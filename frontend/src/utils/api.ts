@@ -39,6 +39,13 @@ const apiClient = axios.create({
 
 apiClient.interceptors.request.use(
   (config) => {
+    // FormData 必须让浏览器自己生成 `multipart/form-data; boundary=...`：
+    // 实例默认头里固定了 application/json，直接发出去后端解析不出 multipart，
+    // 表现就是上传接口一律 500。其它请求保持原样。
+    if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+      config.headers.delete?.('Content-Type')
+      delete (config.headers as Record<string, unknown>)['Content-Type']
+    }
     const token = localStorage.getItem('token')
     if (token) {
       config.headers.Authorization = `Bearer ${token}`

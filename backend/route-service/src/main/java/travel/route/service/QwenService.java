@@ -22,6 +22,7 @@ import travel.common.utils.AICacheManager;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -364,6 +365,81 @@ public class QwenService {
         return openAiBaseUrl != null && !openAiBaseUrl.isBlank()
                 && openAiApiKey != null && !openAiApiKey.isBlank()
                 && openAiModel != null && !openAiModel.isBlank();
+    }
+
+    /**
+     * 多模态识图：把图片以 data URL 塞进 OpenAI 兼容协议的 image_url 消息。
+     *
+     * <p>为什么走这里而不是百度 AI：这套端点是项目里已经在用的模型通道，实测支持
+     * 图片输入，能直接给出「画面里有什么」的自然语言描述；百度的场景/菜品/OCR 是三个
+     * 独立接口，还得额外配 app-id/api-key/secret-key，而当前部署环境并没有这些凭据
+     * （调用会直接报「获取 AccessToken 失败」）。
+     *
+     * @param imageData    图片字节
+     * @param mimeType     图片 MIME（用于拼 data URL）
+     * @param analysisType scene / dish / ocr
+     */
+    public String analyzeImage(byte[] imageData, String mimeType, String analysisType) {
+        if (!isOpenAiCompatible()) {
+            throw new BusinessException(ErrorCodeEnum.SYSTEM_DEPENDENCY_ERROR);
+        }
+        String prompt = switch (analysisType == null ? "scene" : analysisType.toLowerCase()) {
+            case "dish" -> "识别这张图片里的菜品：先给菜名，再列主要食材，最后推测菜系。用中文分条回答，不要编造看不清的细节。";
+            case "text", "ocr" -> "提取这张图片中的全部文字，按阅读顺序输出，不要翻译、不要总结；如果图片里没有文字，直接说明「图片中没有可识别的文字」。";
+            default -> "识别这张图片：如果这是某个景点或地点，说出名称与所在城市（判断不出就说明不确定）；再列出画面里的显著特征。用中文分条回答。";
+        };
+        String dataUrl = "data:" + (mimeType == null || mimeType.isBlank() ? "image/jpeg" : mimeType)
+                + ";base64," + Base64.getEncoder().encodeToString(imageData);
+        try {
+            Map<String, Object> body = new HashMap<>();
+            body.put("model", openAiModel);
+            List<Map<String, Object>> messages = new ArrayList<>();
+            Map<String, Object> user = new HashMap<>();
+            user.put("role", "user");
+            List<Map<String, Object>> parts = new ArrayList<>();
+            parts.add(Map.of("type", "text", "text", prompt));
+            parts.add(Map.of("type", "image_url", "image_url", Map.of("url", dataUrl)));
+            user.put("content", parts);
+            messages.add(user);
+            body.put("messages", messages);
+            body.put("max_tokens", Math.max(maxTokens == null ? 0 : maxTokens, 800));
+
+            String url = openAiBaseUrl.endsWith("/")
+                    ? openAiBaseUrl + "chat/completions"
+                    : openAiBaseUrl + "/chat/completions";
+            OkHttpClient client = new OkHttpClient.Builder()
+                    .connectTimeout(30, TimeUnit.SECONDS)
+                    .readTimeout(180, TimeUnit.SECONDS)
+                    .writeTimeout(30, TimeUnit.SECONDS)
+                    .build();
+            Request request = new Request.Builder()
+                    .url(url)
+                    .addHeader("Authorization", "Bearer " + openAiApiKey)
+                    .addHeader("Content-Type", "application/json")
+                    .post(RequestBody.create(OBJECT_MAPPER.writeValueAsString(body), MediaType.parse("application/json")))
+                    .build();
+            try (Response response = client.newCall(request).execute()) {
+                if (!response.isSuccessful() || response.body() == null) {
+                    throw new IOException("识图请求失败: status=" + response.code());
+                }
+                JsonNode root = OBJECT_MAPPER.readTree(response.body().string());
+                JsonNode message = root.path("choices").path(0).path("message");
+                String content = message.path("content").asText();
+                if (content == null || content.isBlank()) {
+                    content = message.path("reasoning_content").asText();
+                }
+                if (content == null || content.isBlank()) {
+                    throw new IOException("识图响应内容为空");
+                }
+                log.info("多模态识图成功: type={}, 响应长度={}", analysisType, content.length());
+                return content;
+            }
+        } catch (BusinessException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("多模态识图失败: type={}, error={}", analysisType, e.getMessage());
+            throw new BusinessException(ErrorCodeEnum.SYSTEM_DEPENDENCY_ERROR);
+        }
     }
 
     /**

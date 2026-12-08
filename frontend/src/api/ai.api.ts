@@ -16,11 +16,6 @@ export interface AIChatResponse {
   suggestions?: string[]
 }
 
-export interface AIImageAnalysis {
-  imageUrl: string
-  analysisType?: string
-}
-
 /** AI 接口返回结构不固定：可能直接返回结果，也可能包一层 data / recommendations */
 export interface AIResultEnvelope {
   data?: unknown
@@ -45,8 +40,16 @@ export const aiApi = {
     return apiClient.post<AIResultEnvelope>(`${AI_BASE}/recommend`, data, { timeout: AI_REQUEST_TIMEOUT })
   },
 
-  analyzeImage(data: AIImageAnalysis) {
-    return apiClient.post<AIResultEnvelope>(`${AI_BASE}/image-analysis`, data, { timeout: AI_REQUEST_TIMEOUT })
+  /** 直接上传本地图片做识别：不再需要先拿到一个公网图片地址 */
+  analyzeImageUpload(file: File, analysisType: string) {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('analysisType', analysisType)
+    // 不要手动写 Content-Type: multipart/form-data —— 浏览器需要自己补 boundary，
+    // 手动指定会让后端拿不到 boundary，直接按"非 multipart"解析并 500
+    return apiClient.post<AIResultEnvelope>(`${AI_BASE}/image-analysis/upload`, formData, {
+      timeout: AI_REQUEST_TIMEOUT,
+    })
   },
 
   getImageAnalysisTypes() {

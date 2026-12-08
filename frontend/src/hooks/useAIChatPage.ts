@@ -11,12 +11,13 @@ interface ChatMessage {
   content: string
 }
 
+// 「AI 对话」和「旅行顾问」原本是两个 tab，但界面上都是"发一句话、收一段回复"，
+// 接口不同而已（chat 单轮 / smartAssistant 支持连续追问），对用户是重复能力，合并为一个。
 const defaultTabs: TabItem[] = [
-  { key: 'chat', label: 'AI 对话' },
-  { key: 'recommend', label: '智能推荐' },
+  { key: 'chat', label: '对话' },
+  { key: 'recommend', label: '推荐' },
   { key: 'itinerary', label: '行程生成' },
-  { key: 'image', label: '图像识别' },
-  { key: 'assistant', label: '旅行顾问' },
+  { key: 'image', label: '识图' },
   { key: 'plan', label: '路线规划' },
 ]
 
@@ -87,7 +88,12 @@ export function useAIChatPage() {
   const [itineraryError, setItineraryError] = useState('')
   const [itineraryResult, setItineraryResult] = useState<any>(null)
 
-  const [imageForm, setImageForm] = useState({ url: '', type: 'scene' })
+  // 识图改成上传本地图片：之前只让填图片地址，等于要求用户先把照片传到公网图床
+  const [imageForm, setImageForm] = useState<{ type: string; file: File | null; previewUrl: string }>({
+    type: 'scene',
+    file: null,
+    previewUrl: '',
+  })
   const [imageTypeOptions, setImageTypeOptions] = useState<{ value: string; label: string }[]>([
     { value: 'scene', label: '景点识别' },
     { value: 'dish', label: '美食识别' },
@@ -97,9 +103,6 @@ export function useAIChatPage() {
   const [imageResult, setImageResult] = useState<any>(null)
   const [imageError, setImageError] = useState('')
 
-  const [assistantInput, setAssistantInput] = useState('')
-  const [assistantLoading, setAssistantLoading] = useState(false)
-  const [assistantMessages, setAssistantMessages] = useState<ChatMessage[]>([])
 
   const [planForm, setPlanForm] = useState({ preferences: '', constraints: '' })
   const [planLoading, setPlanLoading] = useState(false)
@@ -107,7 +110,6 @@ export function useAIChatPage() {
   const [planError, setPlanError] = useState('')
 
   const chatBoxRef = useRef<HTMLDivElement | null>(null)
-  const assistantBoxRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     aiApi
@@ -126,17 +128,12 @@ export function useAIChatPage() {
     }
   }, [messages, loading])
 
-  useEffect(() => {
-    if (assistantBoxRef.current) {
-      assistantBoxRef.current.scrollTop = assistantBoxRef.current.scrollHeight
-    }
-  }, [assistantMessages, assistantLoading])
 
   const totalMessages = useMemo(
-    () => messages.length + assistantMessages.length,
-    [messages.length, assistantMessages.length],
+    () => messages.length,
+    [messages.length],
   )
-  const activeLabel = useMemo(() => tabs.find((tab) => tab.key === activeTab)?.label || 'AI 对话', [tabs, activeTab])
+  const activeLabel = useMemo(() => tabs.find((tab) => tab.key === activeTab)?.label || '对话', [tabs, activeTab])
 
   async function sendMessage() {
     const text = input.trim()
@@ -149,7 +146,8 @@ export function useAIChatPage() {
     setLoading(true)
 
     try {
-      const response = await aiApi.chat({ message: text })
+      // 统一走支持连续追问的接口，避免"对话"和"顾问"两个入口给出不同质量的答案
+      const response = await aiApi.smartAssistant(text)
       setMessages((current) => [...current, { role: 'assistant', content: getMessageText(response) }])
     } catch (error) {
       setMessages((current) => [...current, { role: 'assistant', content: getAIErrorMessage(error) }])
@@ -211,8 +209,20 @@ export function useAIChatPage() {
     }
   }
 
+  function selectImageFile(file: File | null) {
+    setImageForm((current) => {
+      if (current.previewUrl) {
+        URL.revokeObjectURL(current.previewUrl)
+      }
+      return { ...current, file, previewUrl: file ? URL.createObjectURL(file) : '' }
+    })
+    setImageError('')
+    setImageResult(null)
+  }
+
   async function analyzeImage() {
-    if (!imageForm.url.trim()) {
+    if (!imageForm.file) {
+      setImageError('请先选择一张图片')
       return
     }
 
@@ -221,35 +231,12 @@ export function useAIChatPage() {
     setImageLoading(true)
 
     try {
-      const response = await aiApi.analyzeImage({
-        imageUrl: imageForm.url,
-        analysisType: imageForm.type,
-      })
+      const response = await aiApi.analyzeImageUpload(imageForm.file, imageForm.type)
       setImageResult(response?.data || response)
     } catch (error) {
       setImageError(getAIErrorMessage(error))
     } finally {
       setImageLoading(false)
-    }
-  }
-
-  async function sendAssistantQuery() {
-    const query = assistantInput.trim()
-    if (!query || assistantLoading) {
-      return
-    }
-
-    setAssistantMessages((current) => [...current, { role: 'user', content: query }])
-    setAssistantInput('')
-    setAssistantLoading(true)
-
-    try {
-      const response = await aiApi.smartAssistant(query)
-      setAssistantMessages((current) => [...current, { role: 'assistant', content: getMessageText(response) }])
-    } catch (error) {
-      setAssistantMessages((current) => [...current, { role: 'assistant', content: getAIErrorMessage(error) }])
-    } finally {
-      setAssistantLoading(false)
     }
   }
 
@@ -295,24 +282,19 @@ export function useAIChatPage() {
     imageLoading,
     imageResult,
     imageError,
-    assistantInput,
-    setAssistantInput,
-    assistantLoading,
-    assistantMessages,
     planForm,
     setPlanForm,
     planLoading,
     planResult,
     planError,
     chatBoxRef,
-    assistantBoxRef,
     totalMessages,
     activeLabel,
     sendMessage,
     getRecommendation,
     generateItinerary,
     analyzeImage,
-    sendAssistantQuery,
+    selectImageFile,
     planRoute,
   }
 }
