@@ -12,7 +12,7 @@
 <!-- 社交证明徽章（stars/forks/commit-activity/last-commit/repo-size/code-size）已按低星策略隐藏：
      星数 >50 后恢复；模板在 git 历史 43a984f 的前一版 README（99728da） -->
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-4caf50.svg)](https://github.com/888newstep/travel-website/pulls)
-[![JDK 17](https://img.shields.io/badge/JDK-17-blue.svg)](https://adoptium.net/)
+[![JDK 21](https://img.shields.io/badge/JDK-21-blue.svg)](https://adoptium.net/)
 [![Spring Boot 3.5.16](https://img.shields.io/badge/Spring%20Boot-3.5.16-green.svg)](https://spring.io/projects/spring-boot)
 [![React 19](https://img.shields.io/badge/React-19-61dafb.svg)](https://react.dev/)
 [![Redis](https://img.shields.io/badge/Redis-7-DC382D.svg)](https://redis.io/)
@@ -39,6 +39,7 @@
 | 餐厅图片 | 93 家餐厅 93 张不同图片，同城无重复（改造前 8 张菜系图覆盖 93 家） |
 | 跨城接驳 | 南京→北京：自驾 996 km / 10 h57m，公共交通 12 h52m / ¥150，均由高德实时计算 |
 | 真实路网 | 南京路线的段间距离来源为 `ROAD_NETWORK`（明孝陵→中山陵 3.52 km）；同一条 plan 接口二次响应 69 ms |
+| JDK 21 升级 | 编译目标 17 → 21（`--release 21`），全量 386 用例 0 失败；部署后 5 个服务接口全 200、路网仍出数，日志无 `--add-opens` 警告 |
 
 完整数据和日志索引见 [验收证据索引](backend/docs/showcase/EVIDENCE_INDEX.md)。
 ### 用户定位（就近城市）
@@ -225,7 +226,7 @@ Compose **不包含 Nacos，也不启动本地 RabbitMQ**。
 
 ### 前置条件
 
-- JDK 17、Maven 3.8+、Node.js 18+
+- JDK 21（编译用 `--release 21`；线上运行时同为 openjdk 21）、Maven 3.8+、Node.js 18+
 - MySQL 8、Redis 6+
 - Windows 本地模式需要项目内置 Nacos
 - Docker Compose 模式需要 Docker Desktop，并准备云 RabbitMQ 连接参数
@@ -402,7 +403,7 @@ travel/
 
 | 问题 | 现象 | 处理 |
 |------|------|------|
-| GraphHopper 9.1 与 Jackson 2.19+ 不兼容 | 配了 `osm-path` 仍然全程降级：导入写 properties 时 `NoSuchFieldError: SNAKE_CASE` | GH 的 `EncodedValueSerializer` 用了 jackson 2.19 已移除的 `PropertyNamingStrategy.SNAKE_CASE`；只把 route-service 的 jackson 钉在 2.18.2（GH 10 需 JDK21，本项目是 17） |
+| GraphHopper 9.1 与 Jackson 2.19+ 不兼容 | 配了 `osm-path` 仍然全程降级：导入写 properties 时 `NoSuchFieldError: SNAKE_CASE` | GH 的 `EncodedValueSerializer` 用了 jackson 2.19 已移除的 `PropertyNamingStrategy.SNAKE_CASE`；只把 route-service 的 jackson 钉在 2.18.2（GH 10 需 JDK21） |
 | 导入峰值内存挤压同机服务 | 服务器可用 1.7G，而 6 个服务已占 5.6G | 导入放到开发机（`deploy/scripts/roadnet/ImportRoadnet.java`，南京 4 秒 / 堆峰值 252MB），只把 7MB 图缓存上传；线上 `-Xmx420m`、`MemoryMax=800M` 只负责加载 |
 
 现状：南京路线的段距来源为 `ROAD_NETWORK`（例：明孝陵→中山陵 3.52 km），非覆盖城市（如北京）继续标

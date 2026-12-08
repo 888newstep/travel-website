@@ -1,4 +1,4 @@
-FROM maven:3.9.9-eclipse-temurin-17 AS builder
+FROM maven:3.9.9-eclipse-temurin-21 AS builder
 
 ARG MODULE_NAME
 
@@ -8,7 +8,7 @@ COPY backend backend
 
 RUN mvn -f backend/pom.xml -pl ${MODULE_NAME} -am -DskipTests package
 
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:21-jre-alpine
 
 ARG MODULE_NAME
 ARG APP_PORT
