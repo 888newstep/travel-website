@@ -156,7 +156,7 @@ export interface RoutePlanDetail {
   durationDays: number
   difficulty?: string | null
   startTime: string
-  distanceSource: 'ROAD_NETWORK' | 'HAVERSINE' | 'NONE' | string
+  distanceSource: 'ROAD_NETWORK' | 'HAVERSINE' | 'MIXED' | 'NONE' | string
   budget: RoutePlanBudget
   totals: {
     distanceKm: number

@@ -170,4 +170,23 @@ class RoutePlanServiceImplTest {
         assertEquals(7.5, response.totals().distanceKm());
         assertEquals(18, response.days().get(0).travelMinutes(), "7.5km / 25km/h = 18 分钟");
     }
+
+    @Test
+    void 部分路段在图外时报MIXED而非整体否定路网() {
+        when(routeService.getById(1)).thenReturn(route(1, 1, 1));
+        when(routeAttractionService.getByRouteIdOrderByDayAndVisit(1L))
+                .thenReturn(List.of(relation(11, 1, 1), relation(12, 1, 2), relation(13, 1, 3)));
+        when(attractionMapper.selectBatchIds(List.of(11, 12, 13)))
+                .thenReturn(List.of(attraction(11, "总统府"), attraction(12, "中山陵"), attraction(13, "高淳老街")));
+        stubCity();
+        when(aMapService.getWeatherForecast(anyString())).thenReturn(List.of());
+        // 第一段在图内（真实里程），第二段落在图外（返回 -1 触发降级）
+        when(roadNetworkService.roadDistanceKm(anyDouble(), anyDouble(), anyDouble(), anyDouble()))
+                .thenReturn(7.5, -1.0);
+
+        RoutePlanResponse response = service.buildPlan(1);
+
+        assertEquals("MIXED", response.distanceSource());
+        assertTrue(response.notes().stream().anyMatch(note -> note.contains("超出图覆盖范围")));
+    }
 }

@@ -16,6 +16,22 @@
     <name>route-service</name>
     <description>路线规划服务 - 微服务模块</description>
 
+    <dependencyManagement>
+        <dependencies>
+            <!-- GraphHopper 9.1 的 EncodedValueSerializer 用的是 PropertyNamingStrategy.SNAKE_CASE，
+                 这个常量在 jackson 2.19+ 已被移除，会抛 NoSuchFieldError，导致路网首次导入和
+                 图缓存加载全部失败（现象：配了 osm-path 仍然全程降级直线估算）。
+                 这里只把 route-service 的 jackson 钉在 GH 9.1 能用的 2.18.2，其它服务继续跟 Spring Boot BOM。 -->
+            <dependency>
+                <groupId>com.fasterxml.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>2.18.2</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <!-- Common Module -->
         <dependency>

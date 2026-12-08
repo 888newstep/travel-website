@@ -47,6 +47,9 @@ function distanceSourceLabel(source: string) {
   if (source === 'HAVERSINE') {
     return '坐标直线估算（路网图未覆盖该城市）'
   }
+  if (source === 'MIXED') {
+    return '部分站间走真实路网，其余为直线估算'
+  }
   return '暂无里程数据'
 }
 

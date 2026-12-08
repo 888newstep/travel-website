@@ -38,6 +38,7 @@
 | 云 RabbitMQ | 真实发布消费、重复幂等、retry/DLQ、回放、重启、断连恢复和 100 消息并发均通过 |
 | 餐厅图片 | 93 家餐厅 93 张不同图片，同城无重复（改造前 8 张菜系图覆盖 93 家） |
 | 跨城接驳 | 南京→北京：自驾 996 km / 10 h57m，公共交通 12 h52m / ¥150，均由高德实时计算 |
+| 真实路网 | 南京路线的段间距离来源为 `ROAD_NETWORK`（明孝陵→中山陵 3.52 km）；同一条 plan 接口二次响应 69 ms |
 
 完整数据和日志索引见 [验收证据索引](backend/docs/showcase/EVIDENCE_INDEX.md)。
 ### 用户定位（就近城市）
@@ -373,7 +374,7 @@ travel/
 
 以下项为已评估、当前阶段刻意不实施的演进方向，记录取舍依据。
 
-### 路线规划引擎 P2：街道级路网与热点城市预置（**路网底座已试点落地**，精排接入待做）
+### 路线规划引擎 P2：街道级路网与热点城市预置（**南京已上线**，多城数据包待扩）
 
 当前路线规划为三层混合架构：遗传算法（贪心最近邻种子 + 早停 + 2-opt 开放路径修正）坐标粗排 → 高德真实路网精排。算法参数与分流阈值由 **2640 组暴力基准实验**支撑（代码与数据 `experiments/travel-algo-lab/`）：
 
@@ -393,9 +394,19 @@ travel/
 - **规模目标**：单城规划 P95 < 1s（当前依赖高德 API RTT 串行 ~5s，需并行化 + 缓存命中率保障）
 - 触发条件：接入单城街道级 POI 数据源时实施；GraphHopper 为 Java 生态内嵌选型（不起外部服务）
 
-**当前进度（2026-12-07）**：路网底座已落地——`RoadNetworkService`（OSM 导入 + CH 预处理 + 诚实降级）+
+**当前进度（2026-12-08）**：路网已**在线上生效**——`RoadNetworkService`（OSM 导入 + CH 预处理 + 诚实降级）+
 `RoadDistanceCache`（11m 网格键 + 无向规范化 + 天级 TTL + LRU 200k），缺数据时自动降级坐标近似、
 不影响启动与 CI。真数据实测与接入计划见 [`docs/ROADNET_PILOT.md`](docs/ROADNET_PILOT.md)。
+
+上线过程里踩到两个真问题，都修了：
+
+| 问题 | 现象 | 处理 |
+|------|------|------|
+| GraphHopper 9.1 与 Jackson 2.19+ 不兼容 | 配了 `osm-path` 仍然全程降级：导入写 properties 时 `NoSuchFieldError: SNAKE_CASE` | GH 的 `EncodedValueSerializer` 用了 jackson 2.19 已移除的 `PropertyNamingStrategy.SNAKE_CASE`；只把 route-service 的 jackson 钉在 2.18.2（GH 10 需 JDK21，本项目是 17） |
+| 导入峰值内存挤压同机服务 | 服务器可用 1.7G，而 6 个服务已占 5.6G | 导入放到开发机（`deploy/scripts/roadnet/ImportRoadnet.java`，南京 4 秒 / 堆峰值 252MB），只把 7MB 图缓存上传；线上 `-Xmx420m`、`MemoryMax=800M` 只负责加载 |
+
+现状：南京路线的段距来源为 `ROAD_NETWORK`（例：明孝陵→中山陵 3.52 km），非覆盖城市（如北京）继续标
+`HAVERSINE` 并在 notes 说明；一段在图内一段在图外时报 `MIXED`，不再因为一段降级就把整条路线标成估算。
 
 ### 按服务分库（当前：五服务共库 23 表）
 - 结论：真分库改造（A/B 表归属、跨库查询改写、分布式事务）成本高，业务量不需要，仅保留方案文档。

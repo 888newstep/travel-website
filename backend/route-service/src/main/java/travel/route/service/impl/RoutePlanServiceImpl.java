@@ -45,6 +45,7 @@ public class RoutePlanServiceImpl implements RoutePlanService {
 
     private static final String SOURCE_ROAD = "ROAD_NETWORK";
     private static final String SOURCE_ESTIMATE = "HAVERSINE";
+    private static final String SOURCE_MIXED = "MIXED";
 
     private final RouteService routeService;
     private final RouteAttractionService routeAttractionService;
@@ -88,10 +89,19 @@ public class RoutePlanServiceImpl implements RoutePlanService {
                     plan.warnings()));
         }
 
-        String distanceSource = usedRoadNetwork[0] && !usedEstimate[0] ? SOURCE_ROAD
-                : usedEstimate[0] ? SOURCE_ESTIMATE : "NONE";
-        if (usedEstimate[0]) {
-            notes.add("部分站间距离使用坐标直线估算（路网图未覆盖该城市），已按 1.25 绕行系数放大");
+        // 三种来源分开报：全部走真实路网 / 部分落在图外 / 全部估算。
+        // 以前只要有一段降级就整体标 HAVERSINE，会把已经算准的段也一起否定掉。
+        String distanceSource;
+        if (usedRoadNetwork[0] && usedEstimate[0]) {
+            distanceSource = SOURCE_MIXED;
+            notes.add("部分站间走真实路网，超出图覆盖范围的站点降级为坐标直线估算（× 1.25 绕行系数）");
+        } else if (usedRoadNetwork[0]) {
+            distanceSource = SOURCE_ROAD;
+        } else if (usedEstimate[0]) {
+            distanceSource = SOURCE_ESTIMATE;
+            notes.add("站间距离均为坐标直线估算（路网图未覆盖该城市），已按 1.25 绕行系数放大");
+        } else {
+            distanceSource = "NONE";
         }
 
         return new RoutePlanResponse(
