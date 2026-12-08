@@ -1,10 +1,11 @@
-﻿import { useMemo, useState, type ReactNode } from 'react'
+﻿import { useState, type ReactNode } from 'react'
 import { realtimeApi } from '../api/realtime.api'
 import { RealtimeCard } from '../components/RealtimeCard'
 import { LoadingSpinner } from '../components/common/LoadingSpinner'
 import { SearchEmptyState } from '../components/common/SearchFeedback'
 import { type StatusNoticeTone, StatusNotice } from '../components/common/StatusNotice'
 import { CROWD_LEVEL_MEDIUM } from '../constants'
+import { CityRealtimeOverview } from '../components/realtime/CityRealtimeOverview'
 
 const DEFAULT_SYNC_MINUTES = 30
 
@@ -39,14 +40,6 @@ function SectionHeader({ title, description, action }: { title: string; descript
   )
 }
 
-function StatTile({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="metric-card rounded-2xl px-4 py-4">
-      <div className="text-xs text-slate-500">{label}</div>
-      <div className="mt-2 text-2xl font-semibold text-slate-900">{value}</div>
-    </div>
-  )
-}
 
 export function RealtimeStatusPage() {
   const [singleAttractionId, setSingleAttractionId] = useState('')
@@ -195,15 +188,6 @@ export function RealtimeStatusPage() {
     }
   }
 
-  const overviewCards = useMemo(
-    () => [
-      { label: '批量状态', value: batchResults.length },
-      { label: '拥挤景点', value: crowdedList.length },
-      { label: '活动预警', value: warns.length },
-      { label: '待同步项', value: needSyncList.length },
-    ],
-    [batchResults.length, crowdedList.length, needSyncList.length, warns.length],
-  )
 
   return (
     <div className="app-container pb-16 pt-4 md:pt-6">
@@ -226,11 +210,9 @@ export function RealtimeStatusPage() {
               <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600 md:text-base">
                 这里展示当前景点状态快照、拥挤列表和活动预警，帮助判断是否需要调整当天安排。
               </p>
-              <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                {overviewCards.map((item) => (
-                  <StatTile key={item.label} label={item.label} value={item.value} />
-                ))}
-              </div>
+              <p className="mt-4 text-sm text-slate-500">
+                下方「本城实时」按你定位到的城市自动加载，无需手动输入景点编号。
+              </p>
             </div>
 
             <div className="scenic-shell-soft edge-glow animate-fade-in p-6">
@@ -252,6 +234,10 @@ export function RealtimeStatusPage() {
           </div>
         </div>
       </section>
+
+      <div className="mt-8">
+        <CityRealtimeOverview />
+      </div>
 
       <section className="mt-8 grid gap-6 xl:grid-cols-[1fr_1fr]">
         <div className="scenic-shell-soft edge-glow animate-fade-in p-6">

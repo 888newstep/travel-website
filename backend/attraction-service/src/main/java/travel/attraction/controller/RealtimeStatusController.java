@@ -51,6 +51,34 @@ public class RealtimeStatusController {
      * 批量获取景点实时状态
      * POST /api/realtime-status/batch
      */
+    /**
+     * 批量查询实时状态（GET 形态，供实时页按城市自动加载）。
+     *
+     * <p>与 POST /batch 语义相同，但读操作走 GET 才能进入网关与安全层的公开读白名单，
+     * 匿名用户打开实时页也能看到快照，不必先登录。
+     */
+    @GetMapping("/batch")
+    public Result<List<AttractionRealtimeStatus>> getBatchRealtimeStatusByQuery(
+            @RequestParam("ids") String ids) {
+        List<Long> idList = new java.util.ArrayList<>();
+        for (String part : ids.split(",")) {
+            String trimmed = part.trim();
+            if (trimmed.isEmpty()) {
+                continue;
+            }
+            try {
+                idList.add(Long.parseLong(trimmed));
+            } catch (NumberFormatException ignored) {
+                throw new BusinessException(ErrorCodeEnum.PARAM_ERROR);
+            }
+        }
+        if (idList.isEmpty() || idList.size() > 50) {
+            throw new BusinessException(ErrorCodeEnum.PARAM_ERROR);
+        }
+        return Result.success("获取批量实时状态成功",
+                attractionRealtimeStatusService.getByAttractionIds(idList));
+    }
+
     @PostMapping("/batch")
     public Result<List<AttractionRealtimeStatus>> getBatchRealtimeStatus(@RequestBody List<Long> attractionIds) {
         try {

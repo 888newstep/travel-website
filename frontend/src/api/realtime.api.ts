@@ -12,6 +12,7 @@ export interface AttractionRealtimeStatus {
   weather?: string
   openStatus?: boolean
   lastUpdateTime?: string
+  updateTime?: string
   syncTime?: string
 }
 
@@ -28,6 +29,13 @@ export interface AttractionWarning {
 export const realtimeApi = {
   getAttractionRealtimeStatus(attractionId: number) {
     return apiClient.get<AttractionRealtimeStatus>(`/realtime-status/attraction/${attractionId}`)
+  },
+
+  /** 批量查询（GET 形态，公开可读，实时页自动加载用这个；上限 50 个 id） */
+  getBatchRealtimeStatusQuery(attractionIds: number[]) {
+    return apiClient.get<AttractionRealtimeStatus[]>('/realtime-status/batch', {
+      params: { ids: attractionIds.join(',') },
+    })
   },
 
   getBatchRealtimeStatus(attractionIds: number[]) {

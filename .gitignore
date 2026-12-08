@@ -70,3 +70,9 @@ query
 *.osm.pbf
 graph-cache/
 graph-cache-*/
+
+# ========== Python / 备份产物 ==========
+__pycache__/
+*.pyc
+*.bak_*
+*.bak

@@ -82,6 +82,8 @@ public class WebSecurityConfig {
                         // 首页要展示全站路线总数，属于公开只读数据
                         authorize.requestMatchers(HttpMethod.GET, "/routes/stats/summary").permitAll();
                         authorize.requestMatchers(HttpMethod.GET, "/restaurants", "/restaurants/**").permitAll();
+                        // 实时快照是公开只读数据：匿名用户打开实时页也应看到本城状态
+                        authorize.requestMatchers(HttpMethod.GET, "/realtime-status/**").permitAll();
                         authorize.requestMatchers(HttpMethod.GET, "/travel-notes/**").permitAll();
                         authorize.requestMatchers(HttpMethod.POST, "/travel-notes/*/view").permitAll();
                         authorize.requestMatchers(HttpMethod.GET,

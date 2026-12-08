@@ -151,6 +151,11 @@ export const attractionApi = {
     return apiClient.get<Attraction[]>('/attractions').then(normalizeAttractions)
   },
 
+  /** 按城市取景点：实时页按用户所在城市自动加载，而不是让用户手输景点编号 */
+  getAttractionsByCity(cityId: number) {
+    return apiClient.get<Attraction[]>(`/attractions/city/${cityId}`).then(normalizeAttractions)
+  },
+
   searchAttractions(keyword: string) {
     return apiClient
       .get<Attraction[]>('/attractions/search', {

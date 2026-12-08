@@ -1,0 +1,41 @@
+# travel 云端部署统一覆盖配置（免重打包）
+# 用法: --spring.config.additional-location=file:/home/ubuntu/travel/config/application-cloud.yml
+# 形态: 单机演示版，禁用 Nacos（服务发现/配置中心），gateway 与 Feign 全部直连
+spring:
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+        register-enabled: false
+      config:
+        enabled: false
+        import-check:
+          enabled: false
+    openfeign:
+      client:
+        config:
+          user-service:
+            url: http://127.0.0.1:8091
+          route-service:
+            url: http://127.0.0.1:8093
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+      routes:
+        - id: user-service
+          uri: http://127.0.0.1:8091
+          predicates:
+            - Path=/api/users/**
+        - id: attraction-service
+          uri: http://127.0.0.1:8092
+          predicates:
+            - Path=/api/attractions/**, /api/cities/**, /api/restaurants/**, /api/realtime-status/**
+        - id: route-service
+          uri: http://127.0.0.1:8093
+          predicates:
+            - Path=/api/routes/**, /api/route-optimization/**, /api/ai/**
+        - id: collection-service
+          uri: http://127.0.0.1:8094
+          predicates:
+            - Path=/api/v1/route-collections/**, /api/route-comments/**, /api/travel-notes/**, /api/feedback/**, /api/v1/notifications/**, /api/v1/user/stats/**, /api/route-share/**
