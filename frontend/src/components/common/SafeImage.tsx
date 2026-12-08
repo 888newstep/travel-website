@@ -22,6 +22,39 @@ const TONE: Record<NonNullable<SafeImageProps['fallbackTone']>, string> = {
   slate: 'from-slate-100 via-white to-slate-50 text-slate-400',
 }
 
+/** 走服务端代理的图片前缀（带本地缓存 + 强缓存头，见后端 MediaProxyController） */
+const MEDIA_PROXY_PATH = '/api/attractions/media/image?src='
+
+/** 与后端 travel.media.allowed-hosts 保持一致；不在名单里的外链原样加载，避免代理 400 变成破图 */
+const PROXIED_HOSTS = ['picsum.photos', 'fastly.picsum.photos', 'images.unsplash.com']
+
+/**
+ * 把外部图片地址改写成服务端代理地址。
+ *
+ * 背景：种子数据的图片指向 picsum.photos，它 302 到 fastly 海外节点，国内单张 1s+，
+ * 一屏二十张就是十几秒。服务端做一次拉取 + 落盘后，后续请求都是本机直出。
+ *
+ * 只改写 http(s) 外链；已经是本站路径（含 /api/）、data:、blob: 的原样返回。
+ */
+export function resolveImageSrc(src?: string | null): string {
+  if (!src) {
+    return ''
+  }
+  const trimmed = src.trim()
+  if (!/^https?:\/\//i.test(trimmed)) {
+    return trimmed
+  }
+  try {
+    const host = new URL(trimmed).hostname.toLowerCase()
+    if (!PROXIED_HOSTS.includes(host)) {
+      return trimmed
+    }
+  } catch {
+    return trimmed
+  }
+  return `${MEDIA_PROXY_PATH}${encodeURIComponent(trimmed)}`
+}
+
 /**
  * 带兜底的图片组件。
  *
@@ -64,9 +97,10 @@ export function SafeImage({
 
   return (
     <img
-      src={src}
+      src={resolveImageSrc(src)}
       alt={alt}
       loading={loading}
+      decoding="async"
       className={className}
       onError={() => setFailed(true)}
     />

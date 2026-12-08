@@ -11,6 +11,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import travel.attraction.service.AttractionDetailService;
 import travel.attraction.service.AttractionService;
+import travel.attraction.service.support.AttractionImageParser;
 import travel.common.vo.CursorPageResult;
 import travel.common.utils.CacheUtil;
 import travel.common.enums.ErrorCodeEnum;
@@ -142,9 +143,16 @@ public class AttractionDetailServiceImpl implements AttractionDetailService {
 
     @Override
     public List<String> getAttractionImages(Long id) {
-        log.info("获取景点图片: id={}", id);
-        // Return empty list for now, would query from database
-        return Collections.emptyList();
+        if (id == null || id <= 0) {
+            throw new BusinessException(ErrorCodeEnum.PARAM_ERROR);
+        }
+        Attraction attraction = attractionService.getById(id);
+        if (attraction == null) {
+            return Collections.emptyList();
+        }
+        List<String> images = AttractionImageParser.parse(attraction.getImages());
+        log.info("获取景点图片: id={}, count={}", id, images.size());
+        return images;
     }
 
     @Override
