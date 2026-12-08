@@ -434,8 +434,11 @@ public class AMapService {
 
                         if ("1".equals(jsonNode.get("status").asText())) {
                             JsonNode regeocode = jsonNode.get("regeocode");
+                            // 高德该接口返回下划线命名（formatted_address），此前按驼峰取导致 NPE；
+                            // 两种都兼容，避免接口版本差异再次打空。
+                            String formatted = textOf(regeocode, "formatted_address", "formattedAddress");
                             Map<String, Object> result = new HashMap<>();
-                            result.put("formattedAddress", regeocode.get("formattedAddress").asText());
+                            result.put("formattedAddress", formatted == null ? "" : formatted);
                             result.put("addressComponent", regeocode.get("addressComponent"));
                             log.info("从高德API逆地理编码成功");
                             return result;
@@ -491,6 +494,23 @@ public class AMapService {
             }
             return null;
         });
+    }
+
+    /** 依次尝试多个字段名，返回第一个非空文本（高德接口存在驼峰/下划线混用）。 */
+    private static String textOf(JsonNode node, String... keys) {
+        if (node == null) {
+            return null;
+        }
+        for (String key : keys) {
+            JsonNode value = node.get(key);
+            if (value != null && !value.isNull()) {
+                String text = value.asText();
+                if (text != null && !text.isBlank()) {
+                    return text;
+                }
+            }
+        }
+        return null;
     }
 
     private String sanitizeExceptionMessage(Exception exception) {

@@ -26,7 +26,14 @@ const TONE: Record<NonNullable<SafeImageProps['fallbackTone']>, string> = {
 const MEDIA_PROXY_PATH = '/api/attractions/media/image?src='
 
 /** 与后端 travel.media.allowed-hosts 保持一致；不在名单里的外链原样加载，避免代理 400 变成破图 */
-const PROXIED_HOSTS = ['picsum.photos', 'fastly.picsum.photos', 'images.unsplash.com']
+const PROXIED_HOSTS = [
+  'picsum.photos',
+  'fastly.picsum.photos',
+  'images.unsplash.com',
+  // 高德 POI 实拍图（景点真实数据补全后图片走这里）
+  'store.is.autonavi.com',
+  'aos-comment.amap.com',
+]
 
 /**
  * 把外部图片地址改写成服务端代理地址。

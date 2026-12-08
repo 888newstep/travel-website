@@ -17,6 +17,8 @@ public class CityController {
 
     private final CityMapper cityMapper;
 
+    private final travel.attraction.service.CityLocatorService cityLocatorService;
+
     /**
      * 获取所有城市列表
      * GET /api/cities
@@ -25,6 +27,16 @@ public class CityController {
     public Result<List<City>> getAllCities() {
         List<City> cities = cityMapper.selectList(null);
         return Result.success("查询城市列表成功", cities);
+    }
+
+    /**
+     * 根据坐标解析就近城市：前端拿到浏览器定位后调用，用于把默认城市从硬编码的北京换成用户实际所在城市。
+     * GET /api/cities/nearest?longitude=118.79&latitude=32.06
+     */
+    @GetMapping("/nearest")
+    public Result<travel.attraction.dto.NearestCityResponse> getNearestCity(
+            @RequestParam double longitude, @RequestParam double latitude) {
+        return Result.success("解析就近城市成功", cityLocatorService.locate(longitude, latitude));
     }
 
     /**

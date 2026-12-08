@@ -15,7 +15,8 @@ import { LoadingSpinner } from '../components/common/LoadingSpinner'
 import { SearchEmptyState } from '../components/common/SearchFeedback'
 import { StatCard, StatsGrid } from '../components/common/PageBlocks'
 import { type StatusNoticeTone, StatusNotice } from '../components/common/StatusNotice'
-import { DEBOUNCE_DELAY, DEFAULT_CITY_ID } from '../constants'
+import { DEBOUNCE_DELAY } from '../constants'
+import { useUserCity } from '../hooks/useUserCity'
 import { getStoredToken } from '../lib/auth'
 import { isRequestTimeoutError, withRequestTimeout } from '../lib/request'
 import { useDebouncedKeywordEffect } from '../hooks/useDebouncedKeywordEffect'
@@ -125,6 +126,7 @@ function getAverageRating(stats: Record<string, unknown> | null, comments: Route
 }
 
 export function RoutesPage() {
+  const userCity = useUserCity()
   const [tab, setTab] = useState<RouteTab>('local')
   const { keyword, setKeyword, normalizedKeyword } = useSyncedKeyword()
   const [debouncedKeyword, setDebouncedKeyword] = useState(normalizedKeyword)
@@ -144,11 +146,11 @@ export function RoutesPage() {
   })
 
   const overviewQuery = useQuery({
-    queryKey: ['routes', 'overview', DEFAULT_CITY_ID],
+    queryKey: ['routes', 'overview', userCity.cityId],
     queryFn: async () => {
       const [localResult, popularResult] = await Promise.allSettled([
-        withRequestTimeout(routeCrudApi.getRoutesByCity(DEFAULT_CITY_ID)),
-        withRequestTimeout(intelligentRouteApi.getPopularRoutes(DEFAULT_CITY_ID, 3, 6)),
+        withRequestTimeout(routeCrudApi.getRoutesByCity(userCity.cityId)),
+        withRequestTimeout(intelligentRouteApi.getPopularRoutes(userCity.cityId, 3, 6)),
       ])
 
       const hasTimeout = [localResult, popularResult].some(

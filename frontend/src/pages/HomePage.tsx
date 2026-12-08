@@ -5,13 +5,16 @@ import { attractionApi, type Attraction } from '../api/attraction.api'
 import { noteApi, type TravelNote } from '../api/note.api'
 import { routeCrudApi, type Route } from '../api/route.api'
 import { LoadingSpinner } from '../components/common/LoadingSpinner'
-import { DEFAULT_CITY_ID, TEXT } from '../constants'
+import { TEXT } from '../constants'
+import { useUserCity } from '../hooks/useUserCity'
+import { CityLocateButton } from '../components/common/CityLocateButton'
 
 function firstImage(item: Attraction) {
   return Array.isArray(item.images) ? item.images[0] || '' : ''
 }
 
 export function HomePage() {
+  const userCity = useUserCity()
   const [loading, setLoading] = useState(true)
   const [attractions, setAttractions] = useState<Attraction[]>([])
   const [routes, setRoutes] = useState<Route[]>([])
@@ -23,9 +26,9 @@ export function HomePage() {
     let active = true
     Promise.allSettled([
       attractionApi.getAttractions(),
-      routeCrudApi.getRoutesByCity(DEFAULT_CITY_ID),
+      routeCrudApi.getRoutesByCity(userCity.cityId),
       noteApi.getLatestNotes(4),
-      attractionApi.getRecommendations(DEFAULT_CITY_ID, 6),
+      attractionApi.getRecommendations(userCity.cityId, 6),
       routeCrudApi.getStatsSummary(),
     ]).then(([a, r, n, rec, routeTotal]) => {
       if (!active) return
@@ -39,7 +42,7 @@ export function HomePage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [userCity.cityId])
 
   const stats = useMemo(
     () => [
@@ -76,6 +79,9 @@ export function HomePage() {
               <Link to="/routes" className="btn-secondary">
                 浏览路线
               </Link>
+            </div>
+            <div className="mt-4">
+              <CityLocateButton />
             </div>
           </div>
           <div className="mt-8 grid gap-3 sm:grid-cols-3">

@@ -5,6 +5,8 @@ import { cityApi, type City } from '../api/city.api'
 import { restaurantApi, type Restaurant } from '../api/restaurant.api'
 import { LoadingSpinner } from '../components/common/LoadingSpinner'
 import { DEFAULT_CITY_ID } from '../constants'
+import { useUserCity, setUserCityManually } from '../hooks/useUserCity'
+import { CityLocateButton } from '../components/common/CityLocateButton'
 
 function formatCost(value?: number) {
   if (!value) return '\u672a\u63d0\u4f9b'
@@ -52,7 +54,12 @@ export function RestaurantPage() {
   const [restaurants, setRestaurants] = useState<Restaurant[]>([])
   const [keyword, setKeyword] = useState('')
   const [cities, setCities] = useState<City[]>([])
-  const [cityId, setCityId] = useState(DEFAULT_CITY_ID)
+  const userCity = useUserCity()
+  const [cityId, setCityId] = useState(userCity.cityId)
+  // 定位/手动切换到别的城市时跟着走，避免页内 cityId 与全局状态脱节
+  useEffect(() => {
+    setCityId(userCity.cityId)
+  }, [userCity.cityId])
 
   const cityName = useMemo(
     () => cities.find((item) => item.id === cityId)?.name || `城市 ${cityId}`,
@@ -151,12 +158,20 @@ export function RestaurantPage() {
                 </span>
               }
             />
+            <div className="mb-3">
+              <CityLocateButton />
+            </div>
             <div className="flex flex-col gap-3 sm:flex-row">
               <select
                 value={cityId}
                 onChange={(event) => {
                   const nextId = Number(event.target.value)
                   setCityId(nextId)
+                  // 手动选城市要写回全局，否则切到别的页又回到旧城市
+                  const picked = cities.find((item) => item.id === nextId)
+                  if (picked) {
+                    setUserCityManually(picked.id, picked.name)
+                  }
                   setKeyword('')
                 }}
                 aria-label={'\u9009\u62e9\u57ce\u5e02'}

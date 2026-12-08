@@ -7,7 +7,7 @@ import {
   type RouteOptimizationSuggestion,
 } from '../api/route.api'
 import { LoadingSpinner } from '../components/common/LoadingSpinner'
-import { DEFAULT_CITY_ID } from '../constants'
+import { useUserCity } from '../hooks/useUserCity'
 
 function SectionHeader({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
   return (
@@ -31,6 +31,7 @@ function StatTile({ label, value }: { label: string; value: number }) {
 }
 
 export function RouteOptimizationPage() {
+  const userCity = useUserCity()
   const [routes, setRoutes] = useState<Route[]>([])
   const [selectedRouteId, setSelectedRouteId] = useState(0)
   const [suggestions, setSuggestions] = useState<RouteOptimizationSuggestion[]>([])
@@ -62,7 +63,7 @@ export function RouteOptimizationPage() {
 
     void (async () => {
       try {
-        const data = await routeCrudApi.getRoutesByCity(DEFAULT_CITY_ID)
+        const data = await routeCrudApi.getRoutesByCity(userCity.cityId)
         if (!active) return
 
         const list = Array.isArray(data) ? data : []
@@ -76,7 +77,7 @@ export function RouteOptimizationPage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [userCity.cityId])
 
   useEffect(() => {
     if (selectedRouteId) {

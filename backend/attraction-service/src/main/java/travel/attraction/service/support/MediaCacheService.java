@@ -49,7 +49,7 @@ public class MediaCacheService {
     private final ConcurrentHashMap<String, Object> inFlight = new ConcurrentHashMap<>();
 
     public MediaCacheService(@Value("${travel.media.cache-dir:${user.home}/travel-media}") String cacheDir,
-                             @Value("${travel.media.allowed-hosts:picsum.photos,fastly.picsum.photos,images.unsplash.com}")
+                             @Value("${travel.media.allowed-hosts:picsum.photos,fastly.picsum.photos,images.unsplash.com,store.is.autonavi.com,aos-comment.amap.com}")
                              String allowedHosts) {
         this.cacheDir = Paths.get(cacheDir).toAbsolutePath().normalize();
         this.allowedHosts = Arrays.stream(allowedHosts.split(","))
