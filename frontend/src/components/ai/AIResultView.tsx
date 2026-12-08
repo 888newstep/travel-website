@@ -22,7 +22,7 @@ function PlainBlock({ text }: { text: string }) {
   )
 }
 
-function TextBlock({ text }: { text: string }) {
+export function TextBlock({ text }: { text: string }) {
   return MARKDOWN_HINT.test(text) ? <MarkdownBlock text={text} /> : <PlainBlock text={text} />
 }
 

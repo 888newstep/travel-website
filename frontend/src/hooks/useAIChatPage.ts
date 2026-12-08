@@ -232,7 +232,10 @@ export function useAIChatPage() {
 
     try {
       const response = await aiApi.analyzeImageUpload(imageForm.file, imageForm.type)
-      setImageResult(response?.data || response)
+      // 后端把识别正文包在 details 里：直接渲染整包会看到「嵌套 JSON」，
+      // 只把 details 交给渲染层，正文才能按 Markdown 铺开。
+      const payload: any = (response as any)?.data || response
+      setImageResult(payload?.details ?? payload)
     } catch (error) {
       setImageError(getAIErrorMessage(error))
     } finally {

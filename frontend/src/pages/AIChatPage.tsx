@@ -4,8 +4,50 @@ import { LoadingDots } from '../components/common/LoadingDots'
 
 import type { ReactNode } from 'react'
 
-import { AIResultView } from '../components/ai/AIResultView'
+import { AIResultView, TextBlock } from '../components/ai/AIResultView'
 import { useAIChatPage } from '../hooks/useAIChatPage'
+
+/**
+ * 识图结果展示：后端把识别正文放在 details 里（形如 {分析类型, 识别结果}），
+ * 直接丢给通用渲染器会把 details 整体 JSON.stringify，用户看到的是转义字符串。
+ * 这里把正文抽出来按 Markdown 铺开，其余字段收成小标签。
+ */
+function ImageAnalysisResult({ value, typeLabel }: { value: unknown; typeLabel?: string }) {
+  const dict = value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null
+  const textKey = dict
+    ? ['识别结果', '识别内容', 'text', 'content', 'result'].find(
+        (key) => typeof dict[key] === 'string' && String(dict[key]).trim(),
+      )
+    : undefined
+  const text = textKey && dict ? String(dict[textKey]) : ''
+
+  if (!text) return <AIResultView value={value} />
+
+  const extras = Object.entries(dict as Record<string, unknown>).filter(
+    ([key, item]) =>
+      key !== textKey &&
+      key !== '分析类型' &&
+      typeof item === 'string' &&
+      item.trim() &&
+      item.length <= 24,
+  )
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        {typeLabel ? (
+          <span className="rounded-full bg-sky-50 px-3 py-1 font-medium text-sky-700">分析类型 · {typeLabel}</span>
+        ) : null}
+        {extras.map(([key, item]) => (
+          <span key={key} className="rounded-full bg-slate-100 px-3 py-1 text-slate-600">
+            {key} · {String(item)}
+          </span>
+        ))}
+      </div>
+      <TextBlock text={text} />
+    </div>
+  )
+}
 
 function SectionHint({ title, description }: { title: string; description: string }) {
   return (
@@ -404,7 +446,12 @@ export function AIChatPage() {
           <FeedbackPanel error={imageError} loading={imageLoading}>
             {imageResult ? (
               <div className="mt-4">
-                <AIResultView value={imageResult} />
+                <ImageAnalysisResult
+                  value={imageResult}
+                  typeLabel={imageTypeOptions.find(
+                    (option) => option.value === (imageResult as Record<string, unknown>)?.分析类型,
+                  )?.label}
+                />
               </div>
             ) : null}
           </FeedbackPanel>

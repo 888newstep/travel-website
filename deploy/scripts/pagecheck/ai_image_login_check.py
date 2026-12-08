@@ -73,7 +73,12 @@ with sync_playwright() as p:
     page.wait_for_timeout(1000)
     print("预览图出现:", page.locator("img[alt='待识别图片预览']").count())
     page.get_by_role("button", name="开始识别").first.click()
-    page.wait_for_timeout(25000)
+    # 模型首次思考可达 40-60s：轮询到按钮回到「开始识别」为止，最多 120s
+    for _ in range(60):
+        if "识别中" not in page.get_by_role("button", name="开始识别").first.inner_text():
+            break
+        page.wait_for_timeout(2000)
+    page.wait_for_timeout(1500)
 
     print()
     print("=== 抓包 ===")
