@@ -38,6 +38,21 @@
 | 云 RabbitMQ | 真实发布消费、重复幂等、retry/DLQ、回放、重启、断连恢复和 100 消息并发均通过 |
 
 完整数据和日志索引见 [验收证据索引](backend/docs/showcase/EVIDENCE_INDEX.md)。
+### 用户定位（就近城市）
+
+首页与推荐流默认城市不再硬编码，而是跟随用户实际位置：
+
+| 环节 | 实现 |
+|------|------|
+| 前端 | `useUserCity`（模块级状态 + `useSyncExternalStore`）+ `CityLocateButton`，**只有在用户点击时才请求定位** |
+| 接口 | `GET /api/cities/nearest?longitude=&latitude=` → 高德逆地理拿到省市级 → 与平台城市表匹配 |
+| 降级 | 逆地理不可用（配额/网络）→ 按坐标取最近城市中心，`source=NEAREST_CITY`；再不行由前端回落到默认城市 |
+| 隐私 | 只返回城市，坐标不落库、不持久化；拒绝授权时页面用默认城市照常工作 |
+| 持久化 | 只把 `{cityId, name, source}` 存 localStorage，手动切换城市同样写回全局 |
+
+配套：`deploy/scripts/enrich_attractions_amap.py` 用高德 POI 把景点记录换成真实数据
+（图片/评分/开放时间/地址/坐标），97/100 命中，未匹配的保留种子值并在 SQL 末尾列出。
+
 ### 行程计划（路线详情）
 
 `GET /api/routes/{id}/plan` 把一条已保存的路线摊平成可展示的时间轴，四个维度都由后端现算，前端不做二次推算：
