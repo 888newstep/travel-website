@@ -70,6 +70,37 @@ public class MediaCacheService {
         log.info("图片代理缓存已启用: dir={}, allowedHosts={}", this.cacheDir, this.allowedHosts);
     }
 
+    /** 本地文件名白名单：只允许小写字母、数字、连字符与常见图片扩展名，杜绝目录穿越。 */
+    private static final java.util.regex.Pattern SAFE_NAME =
+            java.util.regex.Pattern.compile("^[a-z0-9][a-z0-9_-]{0,63}\\.(jpg|jpeg|png|webp|gif)$");
+
+    /**
+     * 读取随服务一起部署的本地图片（如各菜系示意图）。
+     *
+     * @param name 文件名，必须命中 {@link #SAFE_NAME}
+     * @return 读不到或名字非法时返回 null
+     */
+    public MediaPayload readLocal(String name) {
+        if (name == null || !SAFE_NAME.matcher(name).matches()) {
+            log.warn("拒绝非法的本地图片名: {}", name);
+            return null;
+        }
+        Path path = cacheDir.resolve("food").resolve(name).normalize();
+        if (!path.startsWith(cacheDir)) {
+            return null;
+        }
+        if (!Files.isRegularFile(path)) {
+            return null;
+        }
+        try {
+            byte[] body = Files.readAllBytes(path);
+            return new MediaPayload(body, contentTypeOf(path), quote(sha256("local:" + name)), true);
+        } catch (IOException exception) {
+            log.warn("读取本地图片失败: name={}, error={}", name, exception.getMessage());
+            return null;
+        }
+    }
+
     /** 代理结果：内容 + 类型 + ETag + 是否命中本地缓存。 */
     public record MediaPayload(byte[] body, String contentType, String etag, boolean cacheHit) {
     }

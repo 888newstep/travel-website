@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { CuisineBanner } from '../components/restaurant/CuisineBanner'
+import { SafeImage } from '../components/common/SafeImage'
 import { cityApi, type City } from '../api/city.api'
 import { restaurantApi, type Restaurant } from '../api/restaurant.api'
 import { LoadingSpinner } from '../components/common/LoadingSpinner'
@@ -282,7 +283,24 @@ export function RestaurantPage() {
               className="scenic-shell-soft surface-card-hover animate-scale-in overflow-hidden"
               style={{ animationDelay: `${index * 60}ms` }}
             >
-              <CuisineBanner cuisineType={item.cuisineType} seed={item.name} />
+              {item.imageUrl ? (
+                <div className="relative">
+                  <SafeImage
+                    src={item.imageUrl}
+                    alt={item.name}
+                    className="h-40 w-full object-cover"
+                    fallbackClassName="h-40 w-full"
+                    fallbackLabel={item.cuisineType}
+                    fallbackTone="amber"
+                  />
+                  {/* 这些是菜系示意图而非该店实拍，明确标注避免误导 */}
+                  <span className="absolute bottom-2 right-2 rounded-full bg-black/45 px-2 py-0.5 text-[11px] text-white">
+                    {item.cuisineType} · 示意图
+                  </span>
+                </div>
+              ) : (
+                <CuisineBanner cuisineType={item.cuisineType} seed={item.name} />
+              )}
               <div className="p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>

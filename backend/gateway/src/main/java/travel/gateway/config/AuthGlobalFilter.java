@@ -39,6 +39,9 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
             "/api/routes/search", "/api/travel-notes", "/api/route-share/validate",
             "/actuator/health"
     );
+    /** 首页要展示的全站路线总数：与城市路线列表同属公开只读数据 */
+    private static final String ROUTE_STATS_PATH = "/api/routes/stats/summary";
+
     private static final List<String> PUBLIC_GET_PREFIXES = List.of(
             "/api/attractions/", "/api/cities/", "/api/restaurants/", "/api/realtime-status/",
             "/api/routes/city/", "/api/travel-notes/",
@@ -150,6 +153,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
         }
         return PUBLIC_GET_PATHS.contains(path)
                 || PUBLIC_GET_PREFIXES.stream().anyMatch(path::startsWith)
+                || path.equals(ROUTE_STATS_PATH)
                 || (apiDocsEnabled && isApiDocsPath(path))
                 || isPublicRouteRead(path);
     }

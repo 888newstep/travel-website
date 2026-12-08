@@ -79,6 +79,8 @@ public class WebSecurityConfig {
                         authorize.requestMatchers(HttpMethod.GET, "/cities", "/cities/**").permitAll();
                         authorize.requestMatchers(HttpMethod.GET, "/routes", "/routes/city/**", "/routes/search", "/routes/{id}").permitAll();
                         authorize.requestMatchers(HttpMethod.GET, "/routes/{id}/schedule", "/routes/{id}/traffic").permitAll();
+                        // 首页要展示全站路线总数，属于公开只读数据
+                        authorize.requestMatchers(HttpMethod.GET, "/routes/stats/summary").permitAll();
                         authorize.requestMatchers(HttpMethod.GET, "/restaurants", "/restaurants/**").permitAll();
                         authorize.requestMatchers(HttpMethod.GET, "/travel-notes/**").permitAll();
                         authorize.requestMatchers(HttpMethod.POST, "/travel-notes/*/view").permitAll();

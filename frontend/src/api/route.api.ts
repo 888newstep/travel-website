@@ -174,6 +174,10 @@ export const routeCrudApi = {
     return apiClient.get<Route>(`/routes/${id}`)
   },
 
+  getStatsSummary() {
+    return apiClient.get<{ totalRoutes: number }>('/routes/stats/summary')
+  },
+
   getRoutePlan(id: number) {
     return apiClient.get<RoutePlanDetail>(`/routes/${id}/plan`)
   },

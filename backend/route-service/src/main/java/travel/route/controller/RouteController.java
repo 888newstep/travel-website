@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpServletRequest;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import travel.common.entity.route_planning.Route;
 import travel.common.security.AuthenticatedUserSupport;
@@ -127,6 +128,21 @@ public class RouteController {
     }
 
     // ==================== 查询操作 ====================
+
+    /**
+     * 全站路线概览：首页要展示"平台一共有多少条路线"，而不是当前城市的条数。
+     *
+     * <p>只统计公开且已发布的路线，避免把草稿计入总量。
+     */
+    @GetMapping("/stats/summary")
+    public Result<Map<String, Object>> statsSummary() {
+        long total = routeService.count(new LambdaQueryWrapper<Route>()
+                .eq(Route::getStatus, "PUBLISHED")
+                .eq(Route::getIsPublic, true));
+        Map<String, Object> summary = new java.util.LinkedHashMap<>();
+        summary.put("totalRoutes", total);
+        return Result.success("获取路线概览成功", summary);
+    }
 
     @GetMapping("/my")
     @Operation(summary = "获取我的路线", description = "获取用户创建的所有路线")

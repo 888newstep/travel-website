@@ -15,6 +15,7 @@ export function HomePage() {
   const [loading, setLoading] = useState(true)
   const [attractions, setAttractions] = useState<Attraction[]>([])
   const [routes, setRoutes] = useState<Route[]>([])
+  const [totalRoutes, setTotalRoutes] = useState<number | null>(null)
   const [notes, setNotes] = useState<TravelNote[]>([])
   const [recommended, setRecommended] = useState<Attraction[]>([])
 
@@ -23,14 +24,16 @@ export function HomePage() {
     Promise.allSettled([
       attractionApi.getAttractions(),
       routeCrudApi.getRoutesByCity(DEFAULT_CITY_ID),
-      noteApi.getLatestNotes(3),
-      attractionApi.getRecommendations(DEFAULT_CITY_ID, 3),
-    ]).then(([a, r, n, rec]) => {
+      noteApi.getLatestNotes(4),
+      attractionApi.getRecommendations(DEFAULT_CITY_ID, 6),
+      routeCrudApi.getStatsSummary(),
+    ]).then(([a, r, n, rec, routeTotal]) => {
       if (!active) return
       setAttractions(a.status === 'fulfilled' && Array.isArray(a.value) ? a.value : [])
       setRoutes(r.status === 'fulfilled' && Array.isArray(r.value) ? r.value : [])
       setNotes(n.status === 'fulfilled' && Array.isArray(n.value) ? n.value : [])
       setRecommended(rec.status === 'fulfilled' && Array.isArray(rec.value) ? rec.value : [])
+      setTotalRoutes(routeTotal.status === 'fulfilled' ? routeTotal.value?.totalRoutes ?? null : null)
       setLoading(false)
     })
     return () => {
@@ -41,10 +44,10 @@ export function HomePage() {
   const stats = useMemo(
     () => [
       ['景点', attractions.length, '灵感来源'],
-      ['路线', routes.length, '行程参考'],
+      ['路线', totalRoutes ?? routes.length, '行程参考'],
       ['游记', notes.length, '真实体验'],
     ],
-    [attractions.length, routes.length, notes.length],
+    [attractions.length, routes.length, notes.length, totalRoutes],
   )
 
   return (
@@ -87,7 +90,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="mt-10 grid gap-8 xl:grid-cols-2">
+      <section className="mt-10">
         <div>
           <div className="mb-6 flex items-end justify-between gap-3">
             <div>
@@ -101,7 +104,7 @@ export function HomePage() {
           </div>
           {loading ? <LoadingSpinner /> : null}
           {!loading && recommended.length ? (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {recommended.map((item) => (
                 <article
                   key={item.id}
@@ -133,8 +136,10 @@ export function HomePage() {
             </div>
           ) : null}
         </div>
+      </section>
 
-        <div className="grid gap-8">
+      <section className="mt-10">
+        <div className="grid gap-8 lg:grid-cols-2">
           <div>
             <div className="mb-6 flex items-end justify-between gap-3">
               <div>
@@ -147,7 +152,7 @@ export function HomePage() {
             </div>
             {!loading && routes.length ? (
               <div className="grid gap-4">
-                {routes.slice(0, 3).map((item) => (
+                {routes.slice(0, 4).map((item) => (
                   <div key={item.id} className="scenic-shell-soft surface-card-hover p-5">
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -175,7 +180,7 @@ export function HomePage() {
             </div>
             {!loading && notes.length ? (
               <div className="grid gap-4">
-                {notes.slice(0, 3).map((item) => (
+                {notes.slice(0, 4).map((item) => (
                   <article key={item.id} className="scenic-shell-soft surface-card-hover p-5">
                     <div className="mb-3 flex items-center justify-between text-xs text-slate-400">
                       <span>{item.author || TEXT.ANONYMOUS}</span>
