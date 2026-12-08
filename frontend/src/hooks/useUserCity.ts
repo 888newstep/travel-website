@@ -81,21 +81,54 @@ export function getCurrentUserCity(): UserCity {
  * 只有用户明确点击才会触发——不做打开页面就弹权限的做法。
  * 拒绝授权、超时、逆地理不可用都只返回错误文案，城市保持原值。
  */
+/** 浏览器只允许在安全上下文（HTTPS 或 localhost）里取定位。 */
+export function canUseGeolocation(): boolean {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined' || !navigator.geolocation) {
+    return false
+  }
+  const host = window.location.hostname
+  const localHost = host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '::1'
+  return window.isSecureContext || localHost
+}
+
+function geolocationFailureMessage(code?: number): string {
+  switch (code) {
+    case 1:
+      return '你拒绝了定位授权，可手动选择城市，或在浏览器地址栏左侧重新允许定位'
+    case 2:
+      return '浏览器拿不到你的位置（系统定位关闭或网络定位不可用），可手动选择城市'
+    case 3:
+      return '定位超时，可再试一次或手动选择城市'
+    default:
+      return '定位未成功，可手动选择城市'
+  }
+}
+
 export async function locateUserCity(): Promise<{ ok: boolean; message: string }> {
   if (typeof navigator === 'undefined' || !navigator.geolocation) {
     return { ok: false, message: '当前浏览器不支持定位，请手动选择城市' }
   }
 
-  const position = await new Promise<GeolocationPosition | null>((resolve) => {
+  // 用 HTTP + 公网 IP 打开站点时浏览器直接拒绝（uncaught 之前用户只看到「可能被拒绝或超时」，
+  // 根本猜不到是协议问题）。这里先判安全上下文，把原因说清楚。
+  if (!canUseGeolocation()) {
+    return {
+      ok: false,
+      message: '当前页面是 HTTP 地址，浏览器禁止定位；换成 HTTPS 访问，或直接手动选择城市',
+    }
+  }
+
+  const result = await new Promise<{ position: GeolocationPosition | null; code?: number }>((resolve) => {
     navigator.geolocation.getCurrentPosition(
-      (value) => resolve(value),
-      () => resolve(null),
+      (value) => resolve({ position: value }),
+      (error) => resolve({ position: null, code: error.code }),
       { enableHighAccuracy: false, timeout: 8000, maximumAge: 10 * 60 * 1000 },
     )
   })
 
+  const position = result.position
   if (!position) {
-    return { ok: false, message: '定位未成功（可能被拒绝或超时），可手动选择城市' }
+    return { ok: false, message: geolocationFailureMessage(result.code) }
   }
 
   try {
