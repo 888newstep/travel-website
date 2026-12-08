@@ -174,7 +174,8 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
         }
         String routePath = path.substring(prefix.length());
         String routeId = routePath;
-        for (String publicSuffix : List.of("/schedule", "/traffic")) {
+        // 行程计划与跨城接驳同属公开只读（服务内部仍校验路线是否已发布或本人）
+        for (String publicSuffix : List.of("/schedule", "/traffic", "/plan", "/transfer")) {
             if (routePath.endsWith(publicSuffix)) {
                 routeId = routePath.substring(0, routePath.length() - publicSuffix.length());
                 break;

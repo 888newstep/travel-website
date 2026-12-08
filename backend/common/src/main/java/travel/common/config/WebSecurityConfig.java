@@ -79,6 +79,8 @@ public class WebSecurityConfig {
                         authorize.requestMatchers(HttpMethod.GET, "/cities", "/cities/**").permitAll();
                         authorize.requestMatchers(HttpMethod.GET, "/routes", "/routes/city/**", "/routes/search", "/routes/{id}").permitAll();
                         authorize.requestMatchers(HttpMethod.GET, "/routes/{id}/schedule", "/routes/{id}/traffic").permitAll();
+                        // 行程计划与跨城接驳：路线详情页未登录也能看（内部仍有"已发布或本人"的可见性校验）
+                        authorize.requestMatchers(HttpMethod.GET, "/routes/{id}/plan", "/routes/{id}/transfer").permitAll();
                         // 首页要展示全站路线总数，属于公开只读数据
                         authorize.requestMatchers(HttpMethod.GET, "/routes/stats/summary").permitAll();
                         authorize.requestMatchers(HttpMethod.GET, "/restaurants", "/restaurants/**").permitAll();

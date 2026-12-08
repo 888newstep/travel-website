@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { routeCrudApi, type RoutePlanDetail, type RoutePlanDay, type RoutePlanWeather } from '../api/route.api'
 import { LoadingSpinner } from '../components/common/LoadingSpinner'
 import { SearchEmptyState } from '../components/common/SearchFeedback'
+import { useUserCity } from '../hooks/useUserCity'
 import { withRequestTimeout } from '../lib/request'
 
 const WEATHER_ICONS: Array<[RegExp, string]> = [
@@ -130,6 +131,69 @@ function DayCard({ day }: { day: RoutePlanDay }) {
   )
 }
 
+/**
+ * 跨城接驳：用户所在城市与路线城市不一致时才出现。
+ *
+ * 自驾与公共交通来自高德路径规划（真实里程/耗时）；铁路车次与余票没有公开接口，
+ * 这里只给 12306 官方查询深链，不编造车次，也不做网页抓取。
+ */
+function TransferCard({ routeId }: { routeId: number }) {
+  const city = useUserCity()
+  const transferQuery = useQuery({
+    queryKey: ['routes', 'transfer', routeId, city.cityId],
+    enabled: routeId > 0,
+    retry: false,
+    staleTime: 5 * 60_000,
+    queryFn: () => withRequestTimeout(routeCrudApi.getRouteTransfer(routeId, city.cityId || undefined)),
+  })
+
+  const advice = transferQuery.data
+  if (!advice?.crossCity) return null
+
+  const stats: Array<[string, string, string]> = [
+    ['自驾', advice.driveKm != null ? `${advice.driveKm} km` : '—', advice.driveMinutes != null ? formatMinutes(advice.driveMinutes) : '路径不可用'],
+    ['公共交通', advice.transitMinutes != null ? formatMinutes(advice.transitMinutes) : '—', '含换乘，不含候车'],
+    ['参考票价', advice.transitCost != null ? formatMoney(advice.transitCost) : '—', '高德公交口径'],
+  ]
+
+  return (
+    <section className="mt-6 scenic-shell p-6 md:p-7">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span className="section-kicker">跨城接驳</span>
+          <h2 className="mt-2 text-lg font-semibold text-slate-900">
+            {advice.fromCity} → {advice.toCity}
+          </h2>
+          <p className="mt-1 text-xs text-slate-500">
+            自驾与公共交通由高德路径规划实时计算；铁路车次与余票不在本系统留存范围，按城市跳转 12306 官方查询。
+          </p>
+        </div>
+        {advice.railQueryUrl ? (
+          <a href={advice.railQueryUrl} target="_blank" rel="noreferrer" className="btn-secondary px-3 py-1.5 text-xs">
+            查 12306 余票
+          </a>
+        ) : null}
+      </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        {stats.map(([label, value, caption]) => (
+          <div key={label} className="metric-card">
+            <div className="text-xs text-slate-500">{label}</div>
+            <div className="mt-2 text-xl font-semibold text-slate-900">{value}</div>
+            <div className="mt-1 text-xs text-slate-400">{caption}</div>
+          </div>
+        ))}
+      </div>
+      {advice.notes?.length ? (
+        <div className="mt-4 space-y-1 text-xs leading-6 text-slate-400">
+          {advice.notes.map((note) => (
+            <p key={note}>· {note}</p>
+          ))}
+        </div>
+      ) : null}
+    </section>
+  )
+}
+
 function DetailBody({ plan }: { plan: RoutePlanDetail }) {
   return (
     <>
@@ -160,6 +224,8 @@ function DetailBody({ plan }: { plan: RoutePlanDetail }) {
           <div className="mt-1 text-xs text-slate-400">每天 {plan.startTime} 出发</div>
         </div>
       </section>
+
+      <TransferCard routeId={plan.routeId} />
 
       <section className="mt-8 space-y-5">
         {plan.days.map((day) => (

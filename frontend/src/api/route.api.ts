@@ -169,6 +169,21 @@ export interface RoutePlanDetail {
   notes: string[]
 }
 
+/**
+ * 跨城接驳建议：只含能算出来的数据（自驾/公共交通），车次与余票走 12306 官方深链。
+ */
+export interface RouteTransferAdvice {
+  crossCity: boolean
+  fromCity?: string | null
+  toCity?: string | null
+  driveKm?: number | null
+  driveMinutes?: number | null
+  transitMinutes?: number | null
+  transitCost?: number | null
+  railQueryUrl?: string | null
+  notes: string[]
+}
+
 export const routeCrudApi = {
   getRoute(id: number) {
     return apiClient.get<Route>(`/routes/${id}`)
@@ -180,6 +195,13 @@ export const routeCrudApi = {
 
   getRoutePlan(id: number) {
     return apiClient.get<RoutePlanDetail>(`/routes/${id}/plan`)
+  },
+
+  /** 跨城接驳：fromCityId 由 useUserCity 提供，为空时后端按同城处理 */
+  getRouteTransfer(id: number, fromCityId?: number) {
+    return apiClient.get<RouteTransferAdvice>(`/routes/${id}/transfer`, {
+      params: fromCityId ? { fromCityId } : {},
+    })
   },
 
   getRouteTraffic(id: number) {
