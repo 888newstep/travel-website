@@ -1,0 +1,560 @@
+[
+ {
+  "id": 1,
+  "name": "全聚德烤鸭店(前门店)",
+  "cuisine_type": "北京菜",
+  "city": "北京"
+ },
+ {
+  "id": 2,
+  "name": "大董烤鸭店(工体店)",
+  "cuisine_type": "北京菜",
+  "city": "北京"
+ },
+ {
+  "id": 3,
+  "name": "南翔馒头店",
+  "cuisine_type": "上海菜",
+  "city": "上海"
+ },
+ {
+  "id": 4,
+  "name": "绿波廊",
+  "cuisine_type": "上海菜",
+  "city": "上海"
+ },
+ {
+  "id": 5,
+  "name": "广州酒家(文昌总店)",
+  "cuisine_type": "粤菜",
+  "city": "广州"
+ },
+ {
+  "id": 6,
+  "name": "点都德(聚福楼店)",
+  "cuisine_type": "粤菜",
+  "city": "广州"
+ },
+ {
+  "id": 7,
+  "name": "小龙坎火锅(春熙路店)",
+  "cuisine_type": "川菜",
+  "city": "成都"
+ },
+ {
+  "id": 8,
+  "name": "蜀九香火锅(玉林店)",
+  "cuisine_type": "川菜",
+  "city": "成都"
+ },
+ {
+  "id": 9,
+  "name": "德发长饺子馆",
+  "cuisine_type": "西北菜",
+  "city": "西安"
+ },
+ {
+  "id": 10,
+  "name": "楼外楼(孤山路店)",
+  "cuisine_type": "浙菜",
+  "city": "杭州"
+ },
+ {
+  "id": 11,
+  "name": "南京大牌档(夫子庙店)",
+  "cuisine_type": "苏菜",
+  "city": "南京"
+ },
+ {
+  "id": 12,
+  "name": "蔡林记(户部巷店)",
+  "cuisine_type": "鄂菜",
+  "city": "武汉"
+ },
+ {
+  "id": 13,
+  "name": "炊烟时代(步行街店)",
+  "cuisine_type": "湘菜",
+  "city": "长沙"
+ },
+ {
+  "id": 14,
+  "name": "临家闽南菜(环岛路店)",
+  "cuisine_type": "闽菜",
+  "city": "厦门"
+ },
+ {
+  "id": 15,
+  "name": "船歌鱼水饺(麦岛路店)",
+  "cuisine_type": "鲁菜",
+  "city": "青岛"
+ },
+ {
+  "id": 16,
+  "name": "翠湖宾馆中餐厅",
+  "cuisine_type": "滇菜",
+  "city": "昆明"
+ },
+ {
+  "id": 17,
+  "name": "厉家菜(金宝街店)",
+  "cuisine_type": "北京菜",
+  "city": "北京"
+ },
+ {
+  "id": 18,
+  "name": "桂满陇(西湖银泰店)",
+  "cuisine_type": "浙菜",
+  "city": "杭州"
+ },
+ {
+  "id": 19,
+  "name": "四季民福烤鸭店(故宫店)",
+  "cuisine_type": "北京菜",
+  "city": "北京"
+ },
+ {
+  "id": 20,
+  "name": "姚记炒肝店(鼓楼店)",
+  "cuisine_type": "北京菜",
+  "city": "北京"
+ },
+ {
+  "id": 21,
+  "name": "紫光园(牛街店)",
+  "cuisine_type": "清真",
+  "city": "北京"
+ },
+ {
+  "id": 22,
+  "name": "护国寺小吃(护国寺总店)",
+  "cuisine_type": "小吃",
+  "city": "北京"
+ },
+ {
+  "id": 23,
+  "name": "南锣肥猫烤鱼(南锣鼓巷店)",
+  "cuisine_type": "川菜",
+  "city": "北京"
+ },
+ {
+  "id": 24,
+  "name": "老正兴菜馆(福州路店)",
+  "cuisine_type": "上海菜",
+  "city": "上海"
+ },
+ {
+  "id": 25,
+  "name": "兰心餐厅",
+  "cuisine_type": "上海菜",
+  "city": "上海"
+ },
+ {
+  "id": 26,
+  "name": "小杨生煎(吴江路店)",
+  "cuisine_type": "小吃",
+  "city": "上海"
+ },
+ {
+  "id": 27,
+  "name": "人和馆(新天地店)",
+  "cuisine_type": "上海菜",
+  "city": "上海"
+ },
+ {
+  "id": 28,
+  "name": "Seesaw Coffee(愚园路店)",
+  "cuisine_type": "咖啡",
+  "city": "上海"
+ },
+ {
+  "id": 29,
+  "name": "陶陶居(第十甫路总店)",
+  "cuisine_type": "粤菜",
+  "city": "广州"
+ },
+ {
+  "id": 30,
+  "name": "炳胜品味(天河店)",
+  "cuisine_type": "粤菜",
+  "city": "广州"
+ },
+ {
+  "id": 31,
+  "name": "银记肠粉店(文明路店)",
+  "cuisine_type": "小吃",
+  "city": "广州"
+ },
+ {
+  "id": 32,
+  "name": "大鸽饭(客村店)",
+  "cuisine_type": "粤菜",
+  "city": "广州"
+ },
+ {
+  "id": 33,
+  "name": "潮汕牛肉火锅(岗顶店)",
+  "cuisine_type": "潮汕菜",
+  "city": "广州"
+ },
+ {
+  "id": 34,
+  "name": "潮乐园(福田店)",
+  "cuisine_type": "潮汕菜",
+  "city": "深圳"
+ },
+ {
+  "id": 35,
+  "name": "农耕记(车公庙店)",
+  "cuisine_type": "湘菜",
+  "city": "深圳"
+ },
+ {
+  "id": 36,
+  "name": "八合里海记牛肉店(南山店)",
+  "cuisine_type": "潮汕菜",
+  "city": "深圳"
+ },
+ {
+  "id": 37,
+  "name": "乐记海鲜(蛇口店)",
+  "cuisine_type": "海鲜",
+  "city": "深圳"
+ },
+ {
+  "id": 38,
+  "name": "木屋烧烤(华强北店)",
+  "cuisine_type": "小吃",
+  "city": "深圳"
+ },
+ {
+  "id": 39,
+  "name": "陈麻婆豆腐(青羊正街店)",
+  "cuisine_type": "川菜",
+  "city": "成都"
+ },
+ {
+  "id": 40,
+  "name": "马旺子川小馆(宽窄巷子店)",
+  "cuisine_type": "川菜",
+  "city": "成都"
+ },
+ {
+  "id": 41,
+  "name": "巴蜀大将火锅(春熙路店)",
+  "cuisine_type": "火锅",
+  "city": "成都"
+ },
+ {
+  "id": 42,
+  "name": "甘记肥肠粉(总店)",
+  "cuisine_type": "小吃",
+  "city": "成都"
+ },
+ {
+  "id": 43,
+  "name": "麻辣空间(天府三街店)",
+  "cuisine_type": "火锅",
+  "city": "成都"
+ },
+ {
+  "id": 44,
+  "name": "西安饭庄(东大街店)",
+  "cuisine_type": "陕菜",
+  "city": "西安"
+ },
+ {
+  "id": 45,
+  "name": "子午路张记肉夹馍",
+  "cuisine_type": "小吃",
+  "city": "西安"
+ },
+ {
+  "id": 46,
+  "name": "老孙家泡馍(骡马市店)",
+  "cuisine_type": "陕菜",
+  "city": "西安"
+ },
+ {
+  "id": 47,
+  "name": "魏家凉皮(钟楼店)",
+  "cuisine_type": "小吃",
+  "city": "西安"
+ },
+ {
+  "id": 48,
+  "name": "醉长安(大唐不夜城店)",
+  "cuisine_type": "陕菜",
+  "city": "西安"
+ },
+ {
+  "id": 49,
+  "name": "外婆家(湖滨店)",
+  "cuisine_type": "浙菜",
+  "city": "杭州"
+ },
+ {
+  "id": 50,
+  "name": "绿茶餐厅(龙井路店)",
+  "cuisine_type": "浙菜",
+  "city": "杭州"
+ },
+ {
+  "id": 51,
+  "name": "知味观(仁和路总店)",
+  "cuisine_type": "浙菜",
+  "city": "杭州"
+ },
+ {
+  "id": 52,
+  "name": "奎元馆(解放路店)",
+  "cuisine_type": "小吃",
+  "city": "杭州"
+ },
+ {
+  "id": 53,
+  "name": "湖畔居茶楼(湖滨店)",
+  "cuisine_type": "茶饮",
+  "city": "杭州"
+ },
+ {
+  "id": 54,
+  "name": "珮姐老火锅(较场口店)",
+  "cuisine_type": "火锅",
+  "city": "重庆"
+ },
+ {
+  "id": 55,
+  "name": "周师兄火锅(观音桥店)",
+  "cuisine_type": "火锅",
+  "city": "重庆"
+ },
+ {
+  "id": 56,
+  "name": "山城小汤圆(解放碑店)",
+  "cuisine_type": "小吃",
+  "city": "重庆"
+ },
+ {
+  "id": 57,
+  "name": "陶然居(大坪店)",
+  "cuisine_type": "重庆菜",
+  "city": "重庆"
+ },
+ {
+  "id": 58,
+  "name": "朝天门火锅(南滨路店)",
+  "cuisine_type": "火锅",
+  "city": "重庆"
+ },
+ {
+  "id": 59,
+  "name": "松鹤楼(观前街店)",
+  "cuisine_type": "苏菜",
+  "city": "苏州"
+ },
+ {
+  "id": 60,
+  "name": "得月楼(太监弄店)",
+  "cuisine_type": "苏菜",
+  "city": "苏州"
+ },
+ {
+  "id": 61,
+  "name": "同得兴(十全街店)",
+  "cuisine_type": "小吃",
+  "city": "苏州"
+ },
+ {
+  "id": 62,
+  "name": "朱鸿兴(观前店)",
+  "cuisine_type": "小吃",
+  "city": "苏州"
+ },
+ {
+  "id": 63,
+  "name": "黄天源(观前街店)",
+  "cuisine_type": "甜品",
+  "city": "苏州"
+ },
+ {
+  "id": 64,
+  "name": "南京大牌档(德基广场店)",
+  "cuisine_type": "淮扬菜",
+  "city": "南京"
+ },
+ {
+  "id": 65,
+  "name": "马祥兴菜馆(云南北路店)",
+  "cuisine_type": "淮扬菜",
+  "city": "南京"
+ },
+ {
+  "id": 66,
+  "name": "李记清真馆(明瓦廊店)",
+  "cuisine_type": "小吃",
+  "city": "南京"
+ },
+ {
+  "id": 67,
+  "name": "小潘记鸭血粉丝汤",
+  "cuisine_type": "小吃",
+  "city": "南京"
+ },
+ {
+  "id": 68,
+  "name": "金陵饭店梅苑",
+  "cuisine_type": "淮扬菜",
+  "city": "南京"
+ },
+ {
+  "id": 69,
+  "name": "户部巷蔡林记(户部巷店)",
+  "cuisine_type": "小吃",
+  "city": "武汉"
+ },
+ {
+  "id": 70,
+  "name": "湖锦酒楼(汉口店)",
+  "cuisine_type": "湖北菜",
+  "city": "武汉"
+ },
+ {
+  "id": 71,
+  "name": "老通城(吉庆街店)",
+  "cuisine_type": "小吃",
+  "city": "武汉"
+ },
+ {
+  "id": 72,
+  "name": "艳阳天(解放大道店)",
+  "cuisine_type": "湖北菜",
+  "city": "武汉"
+ },
+ {
+  "id": 73,
+  "name": "四季美汤包(户部巷店)",
+  "cuisine_type": "小吃",
+  "city": "武汉"
+ },
+ {
+  "id": 74,
+  "name": "费大厨辣椒炒肉(五一广场店)",
+  "cuisine_type": "湘菜",
+  "city": "长沙"
+ },
+ {
+  "id": 75,
+  "name": "文和友老长沙龙虾馆(海信广场店)",
+  "cuisine_type": "湘菜",
+  "city": "长沙"
+ },
+ {
+  "id": 76,
+  "name": "炊烟时代(坡子街店)",
+  "cuisine_type": "湘菜",
+  "city": "长沙"
+ },
+ {
+  "id": 77,
+  "name": "黑色经典臭豆腐(坡子街店)",
+  "cuisine_type": "小吃",
+  "city": "长沙"
+ },
+ {
+  "id": 78,
+  "name": "大龙燚火锅(解放西路店)",
+  "cuisine_type": "火锅",
+  "city": "长沙"
+ },
+ {
+  "id": 79,
+  "name": "黄则和花生汤(中山路店)",
+  "cuisine_type": "小吃",
+  "city": "厦门"
+ },
+ {
+  "id": 80,
+  "name": "阿杰五香(八市店)",
+  "cuisine_type": "闽菜",
+  "city": "厦门"
+ },
+ {
+  "id": 81,
+  "name": "宴遇(中华城店)",
+  "cuisine_type": "闽菜",
+  "city": "厦门"
+ },
+ {
+  "id": 82,
+  "name": "沙茶面(乌糖沙茶面)",
+  "cuisine_type": "小吃",
+  "city": "厦门"
+ },
+ {
+  "id": 83,
+  "name": "鹭江宾馆观海餐厅",
+  "cuisine_type": "闽菜",
+  "city": "厦门"
+ },
+ {
+  "id": 84,
+  "name": "春和楼(中山路店)",
+  "cuisine_type": "鲁菜",
+  "city": "青岛"
+ },
+ {
+  "id": 85,
+  "name": "双合园(台东店)",
+  "cuisine_type": "鲁菜",
+  "city": "青岛"
+ },
+ {
+  "id": 86,
+  "name": "船歌鱼水饺(云霄路店)",
+  "cuisine_type": "海鲜",
+  "city": "青岛"
+ },
+ {
+  "id": 87,
+  "name": "开海红岛海鲜(崂山店)",
+  "cuisine_type": "海鲜",
+  "city": "青岛"
+ },
+ {
+  "id": 88,
+  "name": "劈柴院豆腐脑",
+  "cuisine_type": "小吃",
+  "city": "青岛"
+ },
+ {
+  "id": 89,
+  "name": "建新园(东风西路店)",
+  "cuisine_type": "云南菜",
+  "city": "昆明"
+ },
+ {
+  "id": 90,
+  "name": "福照楼(翠湖店)",
+  "cuisine_type": "云南菜",
+  "city": "昆明"
+ },
+ {
+  "id": 91,
+  "name": "老滇山寨(南亚店)",
+  "cuisine_type": "云南菜",
+  "city": "昆明"
+ },
+ {
+  "id": 92,
+  "name": "文山荷鲜居",
+  "cuisine_type": "小吃",
+  "city": "昆明"
+ },
+ {
+  "id": 93,
+  "name": "咖啡厂牌·光宗三号",
+  "cuisine_type": "咖啡",
+  "city": "昆明"
+ }
+]

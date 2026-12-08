@@ -76,3 +76,4 @@ __pycache__/
 *.pyc
 *.bak_*
 *.bak
+deploy/scripts/pagecheck/*.png

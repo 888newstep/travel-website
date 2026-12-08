@@ -308,9 +308,9 @@ export function RestaurantPage() {
                     fallbackLabel={item.cuisineType}
                     fallbackTone="amber"
                   />
-                  {/* 这些是菜系示意图而非该店实拍，明确标注避免误导 */}
+                  {/* 本地图是菜系图/门店示意卡片，外链是高德门店照片；只有前者需要标注，否则会误导 */}
                   <span className="absolute bottom-2 right-2 rounded-full bg-black/45 px-2 py-0.5 text-[11px] text-white">
-                    {item.cuisineType} · 示意图
+                    {item.imageUrl.includes('/attractions/media/local/') ? `${item.cuisineType} · 示意图` : '门店照片'}
                   </span>
                 </div>
               ) : (
