@@ -61,7 +61,7 @@ Copy-Item deploy\.env.example deploy\.env
 # 3a. 后端手动启动（需先启动 Nacos、MySQL、Redis）
 cd backend
 mvn clean package -DskipTests
-java -jar gateway/target/gateway-1.0-SNAPSHOT.jar
+java -jar gateway/target/gateway-0.0.1-SNAPSHOT.jar
 # 依次启动 user/attraction/route/collection/file 各服务
 
 # 3b. 或 Docker Compose 一键启动（推荐）

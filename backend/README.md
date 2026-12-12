@@ -54,7 +54,7 @@ cd ..
 .\start-all.bat
 ```
 
-`start-all.bat` 不读取 `deploy/.env`，本地参数应在当前 PowerShell 会话中通过环境变量设置。
+`start-all.bat` 会读取 `deploy/.env` 作为默认值；同名变量已在当前 PowerShell 会话设置时，以会话中的值为准。
 
 ### Docker Compose 模式
 

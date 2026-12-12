@@ -163,7 +163,7 @@ See the detailed [capability boundary matrix](backend/docs/showcase/CAPABILITY_B
 
 ### Option 1: Windows Local Mode
 
-Set database, Redis, JWT, and optional external-service variables in the current PowerShell session. `deploy/.env` is for Compose only; `start-all.bat` does not load it automatically.
+Set database, Redis, JWT, and optional external-service variables in the current PowerShell session. `start-all.bat` also reads `deploy/.env`, but only as defaults: variables already set in the current session take precedence.
 
 ```powershell
 $env:JWT_SECRET = '<at least 32 bytes>'

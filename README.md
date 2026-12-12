@@ -250,7 +250,7 @@ Compose **不包含 Nacos，也不启动本地 RabbitMQ**。
 
 ### 方式一：Win11 本地模式（当前推荐）
 
-在当前 PowerShell 会话设置数据库、Redis、JWT 和可选外部服务环境变量。`deploy/.env` 只供 Compose 使用，`start-all.bat` 不会自动读取它。
+在当前 PowerShell 会话设置数据库、Redis、JWT 和可选外部服务环境变量。`start-all.bat` 也会读取 `deploy/.env`，但只作为默认值：当前会话已设置的同名变量优先。
 
 ```powershell
 $env:JWT_SECRET = '<至少 32 字节的本地密钥>'

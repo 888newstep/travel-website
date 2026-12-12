@@ -54,22 +54,22 @@ mvn clean package -DskipTests
 
 # 2. 依次启动各服务（每个开一个终端）
 # 终端 1: User Service
-java -jar user-service\target\user-service-1.0-SNAPSHOT.jar
+java -jar user-service\target\user-service-0.0.1-SNAPSHOT.jar
 
 # 终端 2: Attraction Service
-java -jar attraction-service\target\attraction-service-1.0-SNAPSHOT.jar
+java -jar attraction-service\target\attraction-service-0.0.1-SNAPSHOT.jar
 
 # 终端 3: Route Service
-java -jar route-service\target\route-service-1.0-SNAPSHOT.jar
+java -jar route-service\target\route-service-0.0.1-SNAPSHOT.jar
 
 # 终端 4: Collection Service
-java -jar collection-service\target\collection-service-1.0-SNAPSHOT.jar
+java -jar collection-service\target\collection-service-0.0.1-SNAPSHOT.jar
 
 # 终端 5: File Service
-java -jar file-service\target\file-service-1.0-SNAPSHOT.jar
+java -jar file-service\target\file-service-0.0.1-SNAPSHOT.jar
 
 # 终端 6: Gateway
-java -jar gateway\target\gateway-1.0-SNAPSHOT.jar
+java -jar gateway\target\gateway-0.0.1-SNAPSHOT.jar
 ```
 
 ### 启动前端

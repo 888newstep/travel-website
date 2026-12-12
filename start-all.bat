@@ -3,6 +3,8 @@ chcp 65001 >nul
 setlocal
 set NACOS_HOME=backend\nacos\nacos
 set NACOS_STARTUP=%NACOS_HOME%\bin\startup.cmd
+REM 与 backend/pom.xml 及模块 pom 的 version 保持一致（当前为 0.0.1-SNAPSHOT）
+set APP_VERSION=0.0.1-SNAPSHOT
 
 echo ========================================
 echo   智慧旅游系统 - 一键启动脚本
@@ -11,10 +13,9 @@ echo ========================================
 REM 加载环境变量
 if exist deploy\.env (
     echo [1/6] 加载环境配置...
+    REM 只作为默认值：当前会话已设置的环境变量优先，避免覆盖 PowerShell 里显式导出的配置
     for /f "usebackq tokens=1,* delims==" %%a in ("deploy\.env") do (
-        if "%%b" neq "" (
-            set "%%a=%%b"
-        )
+        if "%%b" neq "" if not defined %%a set "%%a=%%b"
     )
 ) else (
     echo [警告] 未找到 deploy\.env 配置文件
@@ -84,22 +85,22 @@ echo 正在启动服务，请稍候...
 echo.
 
 REM 启动各个微服务（后台运行）
-start "User Service" java -jar backend\user-service\target\user-service-1.0-SNAPSHOT.jar
+start "User Service" java -jar backend\user-service\target\user-service-%APP_VERSION%.jar
 timeout /t 5 /nobreak >nul
 
-start "Attraction Service" java -jar backend\attraction-service\target\attraction-service-1.0-SNAPSHOT.jar
+start "Attraction Service" java -jar backend\attraction-service\target\attraction-service-%APP_VERSION%.jar
 timeout /t 5 /nobreak >nul
 
-start "Route Service" java -jar backend\route-service\target\route-service-1.0-SNAPSHOT.jar
+start "Route Service" java -jar backend\route-service\target\route-service-%APP_VERSION%.jar
 timeout /t 5 /nobreak >nul
 
-start "Collection Service" java -jar backend\collection-service\target\collection-service-1.0-SNAPSHOT.jar
+start "Collection Service" java -jar backend\collection-service\target\collection-service-%APP_VERSION%.jar
 timeout /t 5 /nobreak >nul
 
-start "File Service" java -jar backend\file-service\target\file-service-1.0-SNAPSHOT.jar
+start "File Service" java -jar backend\file-service\target\file-service-%APP_VERSION%.jar
 timeout /t 5 /nobreak >nul
 
-start "Gateway" java -jar backend\gateway\target\gateway-1.0-SNAPSHOT.jar
+start "Gateway" java -jar backend\gateway\target\gateway-%APP_VERSION%.jar
 timeout /t 10 /nobreak >nul
 
 echo.
