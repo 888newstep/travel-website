@@ -26,11 +26,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
+          # 不开缓存时每次冷启动都要全量拉依赖，repo.maven.apache.org 会返回
+          # 429 Too Many Requests，表现为「Build (multi-module at backend/) failure」
+          cache: 'maven'
+          cache-dependency-path: backend/**/pom.xml
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
@@ -38,7 +42,7 @@ jobs:
           languages: ${{ matrix.language }}
 
       - name: Build (multi-module at backend/)
-        run: mvn -f backend/pom.xml -B -DskipTests package
+        run: mvn -f backend/pom.xml -B -DskipTests package -Dmaven.wagon.http.retryHandler.count=3
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3
