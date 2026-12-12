@@ -172,6 +172,17 @@ flowchart LR
 
 Compose **不包含 Nacos，也不启动本地 RabbitMQ**。
 
+### 线上演示部署（腾讯云轻量）
+
+| 项 | 值 |
+|----|----|
+| 前端 | `http://100.80.77.105:8097`（nginx → `/var/www/travel`，SPA 回退到 `index.html`） |
+| 反向代理 | `/api/` → `127.0.0.1:8090`（Gateway），`proxy_set_header Host $http_host` 保留端口 |
+| 上传体积 | nginx 需 `client_max_body_size 12m`，否则手机照片先被 nginx 挡掉（默认 1MB），到不了后端的 10MB 业务上限 |
+| CORS | 该地址必须出现在 `travel.env` 的 `CORS_ALLOWED_ORIGINS`：网关按 Origin 与 Host+端口比对是否跨域，**同源 POST 也会被当跨域拦成 403**，只加 Host 头不解决 |
+| 端口占用 | 8096 已分给 novel-agent（反代 8083），travel 用 8097；不要再把两者放同一端口 |
+| 定位 | 浏览器只在 HTTPS 或 localhost 下允许 geolocation；`http://<公网IP>:端口` 下「使用当前位置」会置灰并提示，属预期行为 |
+
 ## 核心工程设计
 
 ### 1. 认证与授权
