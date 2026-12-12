@@ -10,7 +10,7 @@
 #   2. 设置 JDK 17
 #   3. 启动 MySQL + Redis 服务容器
 #   4. 使用 Maven 编译 & 测试（backend）
-#   5. 前端依赖安装 + 类型检查 & 构建（frontend）
+#   5. 前端依赖安装 + 类型检查 & 单测 & 构建（frontend）
 # ============================================
 
 name: CI/CD Pipeline
@@ -112,6 +112,10 @@ jobs:
       - name: 类型检查
         working-directory: frontend
         run: npm run lint
+
+      - name: 单元测试
+        working-directory: frontend
+        run: npm run test
 
       - name: 生产构建
         working-directory: frontend
