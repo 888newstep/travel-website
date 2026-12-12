@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { clearStoredAuth, getStoredToken, getStoredUsername } from '../../lib/auth'
 
+const MOBILE_MENU_EXIT_MS = 240
+
 const navItems = [
   { path: '/', label: '首页' },
   { path: '/attractions', label: '景点' },
@@ -14,8 +16,28 @@ const navItems = [
 
 export function AppHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [mobileMenuMounted, setMobileMenuMounted] = useState(false)
+  const [mobileMenuExiting, setMobileMenuExiting] = useState(false)
   const [token, setToken] = useState<string | null>(() => getStoredToken())
   const [scrolled, setScrolled] = useState(false)
+
+  // 菜单收起时保持挂载直到折叠动画结束，避免高度瞬间归零。
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      setMobileMenuMounted(true)
+      setMobileMenuExiting(false)
+      return
+    }
+    if (!mobileMenuMounted) {
+      return
+    }
+    setMobileMenuExiting(true)
+    const timer = window.setTimeout(() => {
+      setMobileMenuMounted(false)
+      setMobileMenuExiting(false)
+    }, MOBILE_MENU_EXIT_MS)
+    return () => window.clearTimeout(timer)
+  }, [mobileMenuOpen, mobileMenuMounted])
 
   useEffect(() => {
     const syncAuth = () => setToken(getStoredToken())
@@ -36,13 +58,13 @@ export function AppHeader() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-all duration-300 sm:px-4 ${
+      className={`fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-[backdrop-filter] duration-300 sm:px-4 ${
         scrolled ? 'backdrop-blur-md' : ''
       }`}
     >
       <div className="app-container">
         <div
-          className={`glass-panel edge-glow rounded-[1.6rem] px-4 transition-all duration-300 sm:px-5 ${
+          className={`glass-panel edge-glow rounded-[1.6rem] px-4 transition-shadow duration-300 sm:px-5 ${
             scrolled ? 'shadow-lg shadow-sky-100/80' : ''
           }`}
         >
@@ -113,41 +135,51 @@ export function AppHeader() {
             </div>
           </div>
 
-          {mobileMenuOpen ? (
-            <div className="animate-fade-in border-t border-slate-200/80 py-3 md:hidden">
-              <div className="grid gap-2">
-                {navItems.map((item) => (
-                  <NavLink
-                    key={item.path}
-                    to={item.path}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={({ isActive }) =>
-                      `rounded-2xl px-4 py-3 text-sm font-medium transition-all ${
-                        isActive
-                          ? 'bg-gradient-to-r from-sky-500 to-emerald-500 text-white'
-                          : 'bg-slate-50 text-slate-600 hover:bg-sky-50 hover:text-sky-700'
-                      }`
-                    }
-                  >
-                    {item.label}
-                  </NavLink>
-                ))}
-                {token ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      clearStoredAuth()
-                      setMobileMenuOpen(false)
-                    }}
-                    className="btn-primary w-full"
-                  >
-                    退出登录
-                  </button>
-                ) : (
-                  <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="btn-primary w-full">
-                    登录
-                  </Link>
-                )}
+          {mobileMenuMounted ? (
+            <div
+              className={`grid overflow-hidden md:hidden ${
+                mobileMenuExiting || !mobileMenuOpen
+                  ? 'grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-200 ease-out'
+                  : 'grid-rows-[1fr] animate-menu-in'
+              }`}
+            >
+              <div className="min-h-0">
+                <div className="border-t border-slate-200/80 py-3">
+                  <div className="grid gap-2">
+                    {navItems.map((item) => (
+                      <NavLink
+                        key={item.path}
+                        to={item.path}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={({ isActive }) =>
+                          `rounded-2xl px-4 py-3 text-sm font-medium transition-colors ${
+                            isActive
+                              ? 'bg-gradient-to-r from-sky-500 to-emerald-500 text-white'
+                              : 'bg-slate-50 text-slate-600 hover:bg-sky-50 hover:text-sky-700'
+                          }`
+                        }
+                      >
+                        {item.label}
+                      </NavLink>
+                    ))}
+                    {token ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          clearStoredAuth()
+                          setMobileMenuOpen(false)
+                        }}
+                        className="btn-primary w-full"
+                      >
+                        退出登录
+                      </button>
+                    ) : (
+                      <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="btn-primary w-full">
+                        登录
+                      </Link>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
           ) : null}

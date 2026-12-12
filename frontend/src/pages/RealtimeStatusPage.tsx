@@ -1,5 +1,5 @@
 ﻿import { useState, type ReactNode } from 'react'
-import { realtimeApi } from '../api/realtime.api'
+import { realtimeApi, type AttractionRealtimeStatus } from '../api/realtime.api'
 import { RealtimeCard } from '../components/RealtimeCard'
 import { LoadingSpinner } from '../components/common/LoadingSpinner'
 import { SearchEmptyState } from '../components/common/SearchFeedback'
@@ -14,6 +14,20 @@ type QuerySection = 'single' | 'batch' | 'crowded' | 'needSync'
 interface InlineNotice {
   tone: StatusNoticeTone
   message: string
+}
+
+/** 预警接口在不同环境里字段名不统一（title/name、severity/warnLevel），这里都按可选项读 */
+interface WarnItem {
+  id?: number
+  warnId?: string
+  warnLevel?: string
+  warnMessage?: string
+  warnType?: string
+  title?: string
+  name?: string
+  description?: string
+  message?: string
+  severity?: string
 }
 
 function getWarnLevelLabel(severity?: string) {
@@ -43,15 +57,15 @@ function SectionHeader({ title, description, action }: { title: string; descript
 
 export function RealtimeStatusPage() {
   const [singleAttractionId, setSingleAttractionId] = useState('')
-  const [singleResult, setSingleResult] = useState<Record<string, any> | null>(null)
+  const [singleResult, setSingleResult] = useState<AttractionRealtimeStatus | null>(null)
   const [batchIds, setBatchIds] = useState('')
-  const [batchResults, setBatchResults] = useState<Record<string, any>[]>([])
+  const [batchResults, setBatchResults] = useState<AttractionRealtimeStatus[]>([])
   const [minCrowdLevel, setMinCrowdLevel] = useState(String(CROWD_LEVEL_MEDIUM))
-  const [crowdedList, setCrowdedList] = useState<Record<string, any>[]>([])
-  const [warns, setWarns] = useState<Record<string, any>[]>([])
+  const [crowdedList, setCrowdedList] = useState<AttractionRealtimeStatus[]>([])
+  const [warns, setWarns] = useState<WarnItem[]>([])
   const [warnsLoading, setWarnsLoading] = useState(false)
   const [needSyncMinutes, setNeedSyncMinutes] = useState(String(DEFAULT_SYNC_MINUTES))
-  const [needSyncList, setNeedSyncList] = useState<Record<string, any>[]>([])
+  const [needSyncList, setNeedSyncList] = useState<AttractionRealtimeStatus[]>([])
   const [loadingSection, setLoadingSection] = useState<QuerySection | null>(null)
   const [singleNotice, setSingleNotice] = useState<InlineNotice | null>(null)
   const [batchNotice, setBatchNotice] = useState<InlineNotice | null>(null)

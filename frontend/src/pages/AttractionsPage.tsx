@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
 import { SafeImage } from '../components/common/SafeImage'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -268,10 +268,11 @@ export function AttractionsPage() {
       ) : null}
       {!loading && items.length ? (
         <section className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {items.map((item) => (
+          {items.map((item, index) => (
             <article
               key={item.id}
-              className="scenic-shell-soft surface-card-hover flex flex-col overflow-hidden"
+              className="scenic-shell-soft surface-card-hover animate-scale-in stagger-item flex flex-col overflow-hidden"
+              style={{ '--stagger-index': index < 8 ? index : 0 } as CSSProperties}
             >
               <SafeImage
                 src={getFirstImage(item)}

@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { CuisineBanner } from '../components/restaurant/CuisineBanner'
 import { SafeImage } from '../components/common/SafeImage'
-import { cityApi, type City } from '../api/city.api'
+import { cityApi } from '../api/city.api'
 import { restaurantApi, type Restaurant } from '../api/restaurant.api'
 import { LoadingSpinner } from '../components/common/LoadingSpinner'
 import { useUserCity, setUserCityManually } from '../hooks/useUserCity'
@@ -84,20 +85,42 @@ function StatTile({ label, value }: { label: string; value: string | number }) {
 }
 
 export function RestaurantPage() {
-  const [loading, setLoading] = useState(true)
-  const [restaurants, setRestaurants] = useState<Restaurant[]>([])
-  const [keyword, setKeyword] = useState('')
-  const [cities, setCities] = useState<City[]>([])
-  // 城市列表/餐厅列表请求失败时不能静默降级成空：前者会让下拉只剩「城市 N」占位，
-  // 后者会让「没有餐厅」与「没请求到」看起来完全一样。
-  const [citiesError, setCitiesError] = useState('')
-  const [loadError, setLoadError] = useState('')
   const userCity = useUserCity()
   const [cityId, setCityId] = useState(userCity.cityId)
+  // 输入框里的关键词与「真正提交的查询词」分开：输入不触发请求，点「查询」才生效
+  const [keywordInput, setKeywordInput] = useState('')
+  const [appliedKeyword, setAppliedKeyword] = useState('')
   // 定位/手动切换到别的城市时跟着走，避免页内 cityId 与全局状态脱节
   useEffect(() => {
     setCityId(userCity.cityId)
   }, [userCity.cityId])
+
+  // 城市列表：失败时留错误态并可重试，否则下拉会退化成只有「城市 N」一个选项
+  const citiesQuery = useQuery({
+    queryKey: ['cities', 'list'],
+    queryFn: () => cityApi.getCities(),
+  })
+  const cities = useMemo(() => citiesQuery.data ?? [], [citiesQuery.data])
+  const citiesError = citiesQuery.error
+    ? citiesQuery.error instanceof Error
+      ? citiesQuery.error.message
+      : '城市列表加载失败'
+    : ''
+
+  // 餐厅列表：城市 + 查询词作为 key，切城市/再查询直接复用缓存；
+  // 保留上一份结果，避免每次查询都把列表闪成空白再回来
+  const restaurantsQuery = useQuery({
+    queryKey: ['restaurants', 'list', cityId, appliedKeyword],
+    queryFn: () => (appliedKeyword ? restaurantApi.search(cityId, appliedKeyword) : restaurantApi.getByCity(cityId)),
+    placeholderData: keepPreviousData,
+  })
+  const restaurants = useMemo(() => restaurantsQuery.data ?? [], [restaurantsQuery.data])
+  const loading = restaurantsQuery.isLoading
+  const loadError = restaurantsQuery.error
+    ? restaurantsQuery.error instanceof Error
+      ? restaurantsQuery.error.message
+      : '餐厅列表加载失败'
+    : ''
 
   const cityName = useMemo(() => {
     const fromList = cities.find((item) => item.id === cityId)?.name
@@ -107,44 +130,14 @@ export function RestaurantPage() {
     return `城市 ${cityId}`
   }, [cities, cityId, userCity.cityId, userCity.name])
 
-  async function fetchRestaurants(searchText?: string, targetCityId?: number) {
-    setLoading(true)
-    setLoadError('')
-    const activeCityId = targetCityId ?? cityId
-    try {
-      const normalized = (searchText ?? keyword).trim()
-      const data = normalized
-        ? await restaurantApi.search(activeCityId, normalized)
-        : await restaurantApi.getByCity(activeCityId)
-      setRestaurants(Array.isArray(data) ? data : [])
-    } catch (error) {
-      setRestaurants([])
-      setLoadError(error instanceof Error ? error.message : '餐厅列表加载失败')
-    } finally {
-      setLoading(false)
-    }
+  function applySearch() {
+    setAppliedKeyword(keywordInput.trim())
   }
 
-  // 城市列表：失败时留错误态并可重试，否则下拉会退化成只有「城市 N」一个选项
-  async function loadCities() {
-    setCitiesError('')
-    try {
-      const list = await cityApi.getCities()
-      setCities(Array.isArray(list) ? list : [])
-    } catch (error) {
-      setCities([])
-      setCitiesError(error instanceof Error ? error.message : '城市列表加载失败')
-    }
+  function resetSearch() {
+    setKeywordInput('')
+    setAppliedKeyword('')
   }
-
-  useEffect(() => {
-    void loadCities()
-  }, [])
-
-  useEffect(() => {
-    fetchRestaurants('', cityId)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cityId])
 
   const topCuisineTypes = useMemo(() => getTopCuisineTypes(restaurants), [restaurants])
 
@@ -220,7 +213,7 @@ export function RestaurantPage() {
               <StatTile
                 label={'\u641c\u7d22\u72b6\u6001'}
                 value={
-                  keyword.trim()
+                  appliedKeyword
                     ? loading
                       ? '\u641c\u7d22\u4e2d'
                       : '\u5173\u952e\u8bcd\u7b5b\u9009'
@@ -273,7 +266,9 @@ export function RestaurantPage() {
                   if (picked) {
                     setUserCityManually(picked.id, picked.name)
                   }
-                  setKeyword('')
+                  // 换城市后关键词一并清空，回到「城市全量」而不是沿用上一个城市的搜索词
+                  setKeywordInput('')
+                  setAppliedKeyword('')
                 }}
                 aria-label={'\u9009\u62e9\u57ce\u5e02'}
                 className="search-input sm:w-40"
@@ -287,22 +282,30 @@ export function RestaurantPage() {
                 )}
               </select>
               <input
-                value={keyword}
-                onChange={(event) => setKeyword(event.target.value)}
+                value={keywordInput}
+                onChange={(event) => setKeywordInput(event.target.value)}
+                // 搜索改成「提交式」后，输入回车必须等价于点「查询」，否则习惯回车的人会觉得没反应
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault()
+                    applySearch()
+                  }
+                }}
                 type="text"
+                enterKeyHint="search"
                 placeholder={'\u641c\u7d22\u9910\u5385\u540d\u79f0\u3001\u83dc\u7cfb\u6216\u5730\u5740'}
                 className="search-input"
               />
-              <button type="button" onClick={() => fetchRestaurants()} className="btn-primary">
+              <button type="button" onClick={applySearch} className="btn-primary">
                 {'\u67e5\u8be2'}
               </button>
-              <button type="button" onClick={() => fetchRestaurants('')} className="btn-secondary">
+              <button type="button" onClick={resetSearch} className="btn-secondary">
                 {'\u91cd\u7f6e'}
               </button>
             </div>
             <div className="mt-4 text-sm text-slate-500">
               {'当前显示：'}
-              {keyword.trim() ? '关键词已应用' : '浏览全部'}{' '}
+              {appliedKeyword ? '关键词已应用' : '浏览全部'}{' '}
               {'· '}
               {cityName}
               {hasFilter ? ` · 已筛选 ${visibleRestaurants.length}/${restaurants.length} 家` : ''}
@@ -310,7 +313,7 @@ export function RestaurantPage() {
             {citiesError ? (
               <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-700">
                 <span>{`城市列表没加载出来（${citiesError}），下拉暂时只能显示当前城市`}</span>
-                <button type="button" onClick={() => void loadCities()} className="underline underline-offset-2">
+                <button type="button" onClick={() => void citiesQuery.refetch()} className="underline underline-offset-2">
                   {'重试'}
                 </button>
               </div>
@@ -344,7 +347,7 @@ export function RestaurantPage() {
                 }
               }}
               disabled={!topCuisineTypes.length}
-              className={`travel-step-card text-left transition-all hover:-translate-y-0.5 hover:shadow-md disabled:cursor-default disabled:hover:translate-y-0 disabled:hover:shadow-none ${
+              className={`travel-step-card text-left transition-[transform,box-shadow,background-color] hover:-translate-y-0.5 hover:shadow-md disabled:cursor-default disabled:hover:translate-y-0 disabled:hover:shadow-none ${
                 activeCuisine ? 'bg-sky-50/70 ring-2 ring-sky-400' : ''
               }`}
             >
@@ -361,7 +364,7 @@ export function RestaurantPage() {
             <button
               type="button"
               onClick={() => setTopRatedOnly((current) => !current)}
-              className={`travel-step-card text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${
+              className={`travel-step-card text-left transition-[transform,box-shadow,background-color] hover:-translate-y-0.5 hover:shadow-md ${
                 topRatedOnly ? 'bg-sky-50/70 ring-2 ring-sky-400' : ''
               }`}
             >
@@ -378,7 +381,7 @@ export function RestaurantPage() {
             <button
               type="button"
               onClick={() => setOnlyOpen((current) => !current)}
-              className={`travel-step-card text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${
+              className={`travel-step-card text-left transition-[transform,box-shadow,background-color] hover:-translate-y-0.5 hover:shadow-md ${
                 onlyOpen ? 'bg-sky-50/70 ring-2 ring-sky-400' : ''
               }`}
             >
@@ -442,7 +445,7 @@ export function RestaurantPage() {
             <div className="metric-card surface-card-hover flex items-center justify-between">
               <span>{'\u68c0\u7d22\u6a21\u5f0f'}</span>
               <span className="font-semibold text-slate-900">
-                {keyword.trim() ? '\u5173\u952e\u8bcd\u641c\u7d22' : '\u57ce\u5e02\u5168\u91cf'}
+                {appliedKeyword ? '\u5173\u952e\u8bcd\u641c\u7d22' : '\u57ce\u5e02\u5168\u91cf'}
               </span>
             </div>
             <div className="metric-card surface-card-hover flex items-center justify-between">
@@ -470,7 +473,7 @@ export function RestaurantPage() {
           {loadError ? (
             <div className="flex flex-col items-center gap-3">
               <span className="text-rose-600">{`餐厅列表加载失败：${loadError}`}</span>
-              <button type="button" onClick={() => void fetchRestaurants()} className="btn-secondary">
+              <button type="button" onClick={() => void restaurantsQuery.refetch()} className="btn-secondary">
                 {'重试'}
               </button>
             </div>
@@ -486,8 +489,8 @@ export function RestaurantPage() {
           {visibleRestaurants.map((item, index) => (
             <article
               key={item.id}
-              className="scenic-shell-soft surface-card-hover animate-scale-in overflow-hidden"
-              style={{ animationDelay: `${index * 60}ms` }}
+              className="scenic-shell-soft surface-card-hover animate-scale-in stagger-item overflow-hidden"
+              style={{ '--stagger-index': index < 8 ? index : 0 } as CSSProperties}
             >
               {item.imageUrl ? (
                 <div className="relative">

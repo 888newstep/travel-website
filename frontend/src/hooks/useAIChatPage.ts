@@ -1,5 +1,5 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react'
-import { aiApi, type AIResultEnvelope } from '../api/ai.api'
+import { aiApi } from '../api/ai.api'
 
 interface TabItem {
   key: string
@@ -29,8 +29,22 @@ export function stringifyResult(value: unknown) {
   return JSON.stringify(value, null, 2)
 }
 
-function getMessageText(value: any) {
-  return value?.response || value?.data?.response || stringifyResult(value)
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : null
+}
+
+function getMessageText(value: unknown) {
+  const record = asRecord(value)
+  if (typeof record?.response === 'string' && record.response) {
+    return record.response
+  }
+
+  const nested = asRecord(record?.data)
+  if (typeof nested?.response === 'string' && nested.response) {
+    return nested.response
+  }
+
+  return stringifyResult(value)
 }
 
 function getAIErrorMessage(error: unknown): string {
@@ -81,12 +95,12 @@ export function useAIChatPage() {
   })
   const [recommendLoading, setRecommendLoading] = useState(false)
   const [recommendError, setRecommendError] = useState('')
-  const [recommendResults, setRecommendResults] = useState<any[]>([])
+  const [recommendResults, setRecommendResults] = useState<unknown[]>([])
 
   const [itineraryForm, setItineraryForm] = useState({ destination: '', days: '', budget: '' })
   const [itineraryLoading, setItineraryLoading] = useState(false)
   const [itineraryError, setItineraryError] = useState('')
-  const [itineraryResult, setItineraryResult] = useState<any>(null)
+  const [itineraryResult, setItineraryResult] = useState<unknown>(null)
 
   // 识图改成上传本地图片：之前只让填图片地址，等于要求用户先把照片传到公网图床
   const [imageForm, setImageForm] = useState<{ type: string; file: File | null; previewUrl: string }>({
@@ -100,13 +114,13 @@ export function useAIChatPage() {
     { value: 'ocr', label: '文字提取' },
   ])
   const [imageLoading, setImageLoading] = useState(false)
-  const [imageResult, setImageResult] = useState<any>(null)
+  const [imageResult, setImageResult] = useState<unknown>(null)
   const [imageError, setImageError] = useState('')
 
 
   const [planForm, setPlanForm] = useState({ preferences: '', constraints: '' })
   const [planLoading, setPlanLoading] = useState(false)
-  const [planResult, setPlanResult] = useState<any>(null)
+  const [planResult, setPlanResult] = useState<unknown>(null)
   const [planError, setPlanError] = useState('')
 
   const chatBoxRef = useRef<HTMLDivElement | null>(null)
@@ -161,7 +175,7 @@ export function useAIChatPage() {
     setRecommendResults([])
     setRecommendLoading(true)
 
-    const payload: Record<string, any> = {}
+    const payload: Record<string, unknown> = {}
     if (recommendForm.location) payload.location = recommendForm.location
     if (recommendForm.budget) payload.budget = Number(recommendForm.budget)
     if (recommendForm.duration) payload.duration = Number(recommendForm.duration)
@@ -174,14 +188,13 @@ export function useAIChatPage() {
 
     try {
       const response = await aiApi.getTravelRecommendation(payload)
-      const result = (response?.data || response) as AIResultEnvelope | unknown[]
+      const result: unknown = response?.data ?? response
 
       if (Array.isArray(result)) {
         setRecommendResults(result)
-      } else if (Array.isArray(result.recommendations)) {
-        setRecommendResults(result.recommendations)
       } else {
-        setRecommendResults([result])
+        const recommendations = asRecord(result)?.recommendations
+        setRecommendResults(Array.isArray(recommendations) ? recommendations : [result])
       }
     } catch (error) {
       setRecommendError(getAIErrorMessage(error))
@@ -201,7 +214,7 @@ export function useAIChatPage() {
         days: Number(itineraryForm.days) || 1,
         budget: itineraryForm.budget ? Number(itineraryForm.budget) : undefined,
       })
-      setItineraryResult(response?.data || response)
+      setItineraryResult(response?.data ?? response)
     } catch (error) {
       setItineraryError(getAIErrorMessage(error))
     } finally {
@@ -234,8 +247,9 @@ export function useAIChatPage() {
       const response = await aiApi.analyzeImageUpload(imageForm.file, imageForm.type)
       // 后端把识别正文包在 details 里：直接渲染整包会看到「嵌套 JSON」，
       // 只把 details 交给渲染层，正文才能按 Markdown 铺开。
-      const payload: any = (response as any)?.data || response
-      setImageResult(payload?.details ?? payload)
+      const payload: unknown = response?.data ?? response
+      const details = asRecord(payload)?.details
+      setImageResult(details ?? payload)
     } catch (error) {
       setImageError(getAIErrorMessage(error))
     } finally {
@@ -253,7 +267,7 @@ export function useAIChatPage() {
         preferences: parseKeyValueText(planForm.preferences),
         constraints: parseKeyValueText(planForm.constraints),
       })
-      setPlanResult(response?.data || response)
+      setPlanResult(response?.data ?? response)
     } catch (error) {
       setPlanError(getAIErrorMessage(error))
     } finally {

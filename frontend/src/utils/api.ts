@@ -1,5 +1,5 @@
 import axios from 'axios'
-import type { AxiosError, AxiosResponse } from 'axios'
+import type { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios'
 import { AuthError, NetworkError } from '../lib/request'
 
 interface BackendErrorResponse {
@@ -7,6 +7,13 @@ interface BackendErrorResponse {
   data?: {
     message?: string
   }
+}
+
+// 后端统一响应包装：{ code, message, data }
+interface BackendEnvelope {
+  code?: number
+  message?: string
+  data?: unknown
 }
 
 const IDEMPOTENT_WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
@@ -62,10 +69,13 @@ apiClient.interceptors.request.use(
 
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => {
-    const backendResponse = response.data as any
+    const backendResponse = response.data as BackendEnvelope | null
 
-    if (backendResponse.code === 200 || backendResponse.code === undefined) {
+    if (backendResponse && (backendResponse.code === 200 || backendResponse.code === undefined)) {
       return backendResponse.data !== undefined ? backendResponse.data : backendResponse
+    }
+    if (!backendResponse) {
+      return response.data
     }
     console.error('API Error:', backendResponse.message)
     return Promise.reject(new Error(backendResponse.message || '请求失败'))
@@ -101,8 +111,8 @@ apiClient.interceptors.response.use(
 )
 
 export default apiClient as {
-  get<T>(url: string, config?: Record<string, any>): Promise<T>
-  post<T>(url: string, data?: any, config?: Record<string, any>): Promise<T>
-  put<T>(url: string, data?: any, config?: Record<string, any>): Promise<T>
-  delete<T>(url: string, config?: Record<string, any>): Promise<T>
+  get<T>(url: string, config?: AxiosRequestConfig): Promise<T>
+  post<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T>
+  put<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T>
+  delete<T>(url: string, config?: AxiosRequestConfig): Promise<T>
 }

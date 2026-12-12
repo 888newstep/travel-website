@@ -43,7 +43,7 @@ const PROXIED_HOSTS = [
  *
  * 只改写 http(s) 外链；已经是本站路径（含 /api/）、data:、blob: 的原样返回。
  */
-export function resolveImageSrc(src?: string | null): string {
+function resolveImageSrc(src?: string | null): string {
   if (!src) {
     return ''
   }

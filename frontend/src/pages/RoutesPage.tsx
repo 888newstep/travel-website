@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { SafeImage } from '../components/common/SafeImage'
 import { Link } from 'react-router-dom'
@@ -623,7 +623,8 @@ export function RoutesPage() {
           {filteredLocalRoutes.map((item, index) => (
             <article
               key={item.id ?? `${item.title}-${index}`}
-              className="surface-card surface-card-hover edge-glow animate-scale-in rounded-[1.75rem] p-5"
+              className="surface-card surface-card-hover edge-glow animate-scale-in stagger-item rounded-[1.75rem] p-5"
+              style={{ '--stagger-index': index < 8 ? index : 0 } as CSSProperties}
             >
               <div className="mb-3 flex items-center justify-between gap-3">
                 <span className="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-medium text-sky-700">本地路线</span>
@@ -661,7 +662,8 @@ export function RoutesPage() {
             return (
               <article
                 key={item.id ?? `${item.title}-${index}`}
-                className="surface-card surface-card-hover edge-glow animate-scale-in rounded-[1.75rem] p-5"
+                className="surface-card surface-card-hover edge-glow animate-scale-in stagger-item rounded-[1.75rem] p-5"
+                style={{ '--stagger-index': index < 8 ? index : 0 } as CSSProperties}
               >
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-600">

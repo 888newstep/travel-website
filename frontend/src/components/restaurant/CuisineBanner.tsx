@@ -50,7 +50,7 @@ const CUISINE_THEMES: { match: RegExp; theme: CuisineTheme }[] = [
   { match: /素食|素菜|斋/, theme: { icon: '🥬', gradient: 'from-lime-100 via-emerald-50 to-teal-50' } },
 ]
 
-export function resolveCuisineTheme(cuisineType?: string | null): CuisineTheme {
+function resolveCuisineTheme(cuisineType?: string | null): CuisineTheme {
   if (!cuisineType) return DEFAULT_THEME
   for (const entry of CUISINE_THEMES) {
     if (entry.match.test(cuisineType)) return entry.theme

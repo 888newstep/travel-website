@@ -1,10 +1,11 @@
 import { CROWD_LEVEL_HIGH, CROWD_LEVEL_MEDIUM } from '../constants'
+import type { AttractionRealtimeStatus } from '../api/realtime.api'
 
 interface RealtimeCardProps {
-  data: Record<string, any>
+  data: AttractionRealtimeStatus
 }
 
-function getStatusLabel(data: Record<string, any>) {
+function getStatusLabel(data: AttractionRealtimeStatus) {
   if (!data.openStatus) return '\u5df2\u5173\u95ed'
   const level = data.crowdLevel ?? 0
   if (level >= CROWD_LEVEL_HIGH) return '\u62e5\u6324'
@@ -12,7 +13,7 @@ function getStatusLabel(data: Record<string, any>) {
   return '\u8212\u9002'
 }
 
-function getStatusClass(data: Record<string, any>) {
+function getStatusClass(data: AttractionRealtimeStatus) {
   if (!data.openStatus) return 'bg-rose-50 text-rose-600'
   const level = data.crowdLevel ?? 0
   if (level >= CROWD_LEVEL_HIGH) return 'bg-rose-50 text-rose-600'

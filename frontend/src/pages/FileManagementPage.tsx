@@ -1,10 +1,19 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
-import { fileApi, type FileCategory, type ResourceFile } from '../api/file.api'
+import {
+  fileApi,
+  type FileCategory,
+  type FileStatistics,
+  type FileVersion,
+  type FileVersionCompare,
+  type ResourceFile,
+} from '../api/file.api'
 
 import { LoadingSpinner } from '../components/common/LoadingSpinner'
 
 import { DEBOUNCE_DELAY } from '../constants'
+
+const VERSION_MODAL_EXIT_MS = 180
 
 function formatStatNumber(value: unknown, fallback: number) {
   const numberValue = Number(value)
@@ -19,7 +28,7 @@ export function FileManagementPage() {
 
   const [keyword, setKeyword] = useState('')
 
-  const [stats, setStats] = useState<Record<string, any> | null>(null)
+  const [stats, setStats] = useState<FileStatistics | null>(null)
 
   const [showCategoryManager, setShowCategoryManager] = useState(false)
 
@@ -27,7 +36,7 @@ export function FileManagementPage() {
 
   const [categories, setCategories] = useState<FileCategory[]>([])
 
-  const [compareResult, setCompareResult] = useState<Record<string, any> | null>(null)
+  const [compareResult, setCompareResult] = useState<FileVersionCompare | null>(null)
 
   const [versionModal, setVersionModal] = useState({
     open: false,
@@ -38,8 +47,21 @@ export function FileManagementPage() {
 
     fileName: '',
 
-    versions: [] as any[],
+    versions: [] as FileVersion[],
   })
+
+  // 版本弹窗的进出场控制：关闭时先播完退场动画再卸载，期间沿用关闭前的内容。
+  const [versionModalMounted, setVersionModalMounted] = useState(false)
+
+  const [versionModalExiting, setVersionModalExiting] = useState(false)
+
+  const versionSnapshotRef = useRef(versionModal)
+
+  if (versionModal.open) {
+    versionSnapshotRef.current = versionModal
+  }
+
+  const versionView = versionModal.open ? versionModal : versionSnapshotRef.current
 
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -86,6 +108,46 @@ export function FileManagementPage() {
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    if (versionModal.open) {
+      setVersionModalMounted(true)
+
+      setVersionModalExiting(false)
+
+      return
+    }
+
+    if (!versionModalMounted) {
+      return
+    }
+
+    setVersionModalExiting(true)
+
+    const timer = window.setTimeout(() => {
+      setVersionModalMounted(false)
+
+      setVersionModalExiting(false)
+    }, VERSION_MODAL_EXIT_MS)
+
+    return () => window.clearTimeout(timer)
+  }, [versionModal.open, versionModalMounted])
+
+  useEffect(() => {
+    if (!versionModal.open) {
+      return
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        closeVersionModal()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [versionModal.open])
 
   function doSearch(nextKeyword: string) {
     setKeyword(nextKeyword)
@@ -183,7 +245,11 @@ export function FileManagementPage() {
     }
   }
 
-  async function compareWithLatest(version: Record<string, any>) {
+  function closeVersionModal() {
+    setVersionModal({ open: false, loading: false, fileId: '', fileName: '', versions: [] })
+  }
+
+  async function compareWithLatest(version: FileVersion) {
     setCompareResult(null)
 
     try {
@@ -376,8 +442,8 @@ export function FileManagementPage() {
           {files.map((item, index) => (
             <article
               key={item.id}
-              className="scenic-shell-soft surface-card-hover animate-scale-in overflow-hidden"
-              style={{ animationDelay: `${index * 60}ms` }}
+              className="scenic-shell-soft surface-card-hover animate-scale-in stagger-item overflow-hidden"
+              style={{ '--stagger-index': index < 8 ? index : 0 } as CSSProperties}
             >
               <div className="p-5">
                 <div className="flex items-start justify-between gap-3">
@@ -423,12 +489,23 @@ export function FileManagementPage() {
         </section>
       ) : null}
 
-      {versionModal.open ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4">
-          <div className="scenic-shell-soft edge-glow max-h-[80vh] w-full max-w-3xl overflow-auto p-6">
+      {versionModalMounted ? (
+        <div
+          className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4 transition-opacity duration-200 ${
+            versionModalExiting ? 'pointer-events-none opacity-0' : 'animate-overlay-in'
+          }`}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="版本记录"
+            className={`scenic-shell-soft edge-glow max-h-[80vh] w-full max-w-3xl overflow-auto p-6 ${
+              versionModalExiting ? 'scale-95 opacity-0 transition duration-200' : 'animate-scale-in'
+            }`}
+          >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold text-slate-900">版本记录 · {versionModal.fileName}</h2>
+                <h2 className="text-lg font-semibold text-slate-900">版本记录 · {versionView.fileName}</h2>
 
                 <p className="mt-1 text-sm text-slate-500">查看历史版本，并与当前最新版本进行对比。</p>
               </div>
@@ -436,7 +513,7 @@ export function FileManagementPage() {
               <button
                 type="button"
 
-                onClick={() => setVersionModal({ open: false, loading: false, fileId: '', fileName: '', versions: [] })}
+                onClick={closeVersionModal}
 
                 className="rounded-full border border-slate-200 px-3 py-1 text-sm text-slate-500 transition hover:bg-slate-50"
               >
@@ -444,15 +521,15 @@ export function FileManagementPage() {
               </button>
             </div>
 
-            {versionModal.loading ? <LoadingSpinner /> : null}
+            {versionView.loading ? <LoadingSpinner /> : null}
 
-            {!versionModal.loading && !versionModal.versions.length ? (
+            {!versionView.loading && !versionView.versions.length ? (
               <div className="py-10 text-center text-sm text-slate-400">暂无历史版本</div>
             ) : null}
 
-            {!versionModal.loading && versionModal.versions.length ? (
+            {!versionView.loading && versionView.versions.length ? (
               <div className="mt-5 space-y-4">
-                {versionModal.versions.map((version, index) => (
+                {versionView.versions.map((version, index) => (
                   <div key={version.id || index} className="metric-card surface-card-hover">
                     <div className="flex items-center justify-between gap-3">
                       <div>

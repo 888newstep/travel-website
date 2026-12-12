@@ -30,12 +30,11 @@
   }
 
   .surface-card {
-    @apply rounded-3xl border border-slate-200/60 bg-white/90 shadow-[0_18px_45px_-30px_rgba(14,165,233,0.2)] backdrop-blur-sm transition-all duration-300;
+    @apply rounded-3xl border border-slate-200/60 bg-white/90 shadow-[0_18px_45px_-30px_rgba(14,165,233,0.2)] backdrop-blur-sm transition-[transform,border-color,box-shadow] duration-300;
   }
 
   .surface-card-hover {
     @apply hover:-translate-y-1 hover:border-sky-300/60 hover:shadow-[0_22px_50px_-28px_rgba(14,165,233,0.3)];
-    will-change: transform, box-shadow;
   }
 
   .section-heading {
@@ -58,7 +57,7 @@
     @apply overflow-hidden rounded-[2rem] border border-white/70 bg-gradient-to-br
       from-white via-sky-50/50 to-emerald-50/50 px-6 py-8
       shadow-[0_18px_45px_-30px_rgba(14,165,233,0.2)] backdrop-blur-sm
-      transition-all duration-300 sm:px-8 sm:py-10;
+      transition-[transform,border-color,box-shadow] duration-300 sm:px-8 sm:py-10;
     animation: slideUp 0.6s ease-out;
   }
 
@@ -101,7 +100,7 @@
   }
 
   .search-input {
-    @apply w-full rounded-2xl border border-slate-200 bg-white/92 px-4 py-3 text-sm text-slate-700 outline-none transition-all duration-200 placeholder:text-slate-400 focus:border-sky-300 focus:ring-4 focus:ring-sky-100;
+    @apply w-full rounded-2xl border border-slate-200 bg-white/92 px-4 py-3 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-slate-400 focus:border-sky-300 focus:ring-4 focus:ring-sky-100;
     min-height: 2.75rem;
   }
 
@@ -116,7 +115,7 @@
   .btn-primary {
     @apply inline-flex items-center justify-center rounded-2xl bg-gradient-to-r
       from-sky-500 to-emerald-500 px-5 py-3 text-sm font-medium text-white
-      shadow-md shadow-sky-500/20 transition-all duration-200
+      shadow-md shadow-sky-500/20 transition-[transform,box-shadow] duration-200
       hover:-translate-y-0.5 hover:shadow-lg hover:shadow-sky-500/25
       active:translate-y-0;
     min-height: 2.75rem;
@@ -125,13 +124,13 @@
   .btn-secondary {
     @apply inline-flex items-center justify-center rounded-2xl border
       border-slate-200 bg-white/92 px-5 py-3 text-sm font-medium text-slate-600
-      transition-all duration-200 hover:border-sky-200 hover:bg-sky-50
+      transition-[border-color,background-color,color] duration-200 hover:border-sky-200 hover:bg-sky-50
       hover:text-sky-700;
     min-height: 2.75rem;
   }
 
   .tab-pill {
-    @apply shrink-0 rounded-full px-4 py-2.5 text-sm font-medium transition-all duration-200;
+    @apply shrink-0 rounded-full px-4 py-2.5 text-sm font-medium transition-[background-color,color,box-shadow] duration-200;
   }
 
   .tab-pill-active {
@@ -193,6 +192,25 @@
   .animate-scale-in {
     animation: scaleIn 0.4s ease-out;
   }
+
+  .animate-overlay-in {
+    animation: fadeIn 0.16s ease-out;
+  }
+
+  .animate-drawer-in {
+    animation: drawerIn 0.24s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .animate-menu-in {
+    animation: menuExpand 0.24s ease-out;
+  }
+
+  /* 列表逐项入场：由父级传入 --stagger-index（建议只给前 8 项），
+     延迟用统一节奏，避免每处手写 animationDelay */
+  .stagger-item {
+    animation-delay: calc(var(--stagger-index, 0) * 45ms);
+    animation-fill-mode: both;
+  }
 }
 
 @keyframes fadeIn {
@@ -240,21 +258,26 @@
   }
 }
 
-.page-enter-active,
-.page-leave-active {
-  transition:
-    opacity 0.3s ease,
-    transform 0.3s ease;
+@keyframes drawerIn {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
 }
 
-.page-enter-from {
-  opacity: 0;
-  transform: translateY(10px);
-}
+@keyframes menuExpand {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
 
-.page-leave-to {
-  opacity: 0;
-  transform: translateY(-10px);
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -273,9 +296,11 @@
   .animate-fade-in,
   .animate-slide-up,
   .animate-scale-in,
-  .hero-shell,
-  .page-enter-active,
-  .page-leave-active {
+  .animate-overlay-in,
+  .animate-drawer-in,
+  .animate-menu-in,
+  .stagger-item,
+  .hero-shell {
     animation: none !important;
     transition: none !important;
   }
